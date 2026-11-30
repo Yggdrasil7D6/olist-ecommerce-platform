@@ -1,0 +1,11 @@
+Olist / Member 1 — recorded schema acceptance results
+PostgreSQL 16.2, stand-alone backend, new UTF-8 database, synthetic fixtures.
+Public base tables after schema.sql: 10
+PASS duplicate item key [23505 / order_items_pkey]
+PASS unknown parent order [23503 / order_payments_order_id_fkey]
+PASS negative payment [23514 / order_payments_payment_value_check]
+PASS unknown order status [23503 / orders_order_status_fkey]
+PASS duplicate review within order [23505 / uq_review_order]
+PASS duplicate payment sequence [23505 / order_payments_pkey]
+PASS repeat buyer, item numbering, shared review ID, zero and split payments
+Remaining fixture orders after ROLLBACK: 0

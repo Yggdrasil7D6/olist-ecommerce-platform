@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Physical schema" id="physical">
+    <mxGraphModel page="1" pageWidth="2020" pageHeight="1160" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="heading" value="&lt;b&gt;OLIST &amp;nbsp; / &amp;nbsp; DATABASE DESIGN&lt;/b&gt;&lt;br&gt;Physical schema · PostgreSQL · Member 1" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#183344;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="35" y="15" width="450" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="order_statuses" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;order_statuses&lt;/b&gt;&lt;/font&gt;&lt;br&gt;order_status &lt;font color=&quot;#52687a&quot;&gt;text PK&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="520" y="110" width="425" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="category_translation" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;category_translation&lt;/b&gt;&lt;/font&gt;&lt;br&gt;product_category_name &lt;font color=&quot;#52687a&quot;&gt;text PK&lt;/font&gt;&lt;br&gt;product_category_name_english &lt;font color=&quot;#52687a&quot;&gt;text &lt;/font&gt;&lt;br&gt;&lt;i&gt;English is nullable for an untranslated category.&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="1005" y="1000" width="425" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="customers" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;customers&lt;/b&gt;&lt;/font&gt;&lt;br&gt;customer_id &lt;font color=&quot;#52687a&quot;&gt;text PK&lt;/font&gt;&lt;br&gt;customer_unique_id &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;customer_zip_code_prefix &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;customer_city &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;customer_state &lt;font color=&quot;#52687a&quot;&gt;varchar(2) NN&lt;/font&gt;&lt;br&gt;&lt;i&gt;customer_unique_id can repeat across rows.&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="35" y="280" width="425" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="sellers" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;sellers&lt;/b&gt;&lt;/font&gt;&lt;br&gt;seller_id &lt;font color=&quot;#52687a&quot;&gt;text PK&lt;/font&gt;&lt;br&gt;seller_zip_code_prefix &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;seller_city &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;seller_state &lt;font color=&quot;#52687a&quot;&gt;varchar(2) NN&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="280" width="425" height="143" as="geometry" />
+        </mxCell>
+        <mxCell id="products" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;products&lt;/b&gt;&lt;/font&gt;&lt;br&gt;product_id &lt;font color=&quot;#52687a&quot;&gt;text PK&lt;/font&gt;&lt;br&gt;product_category_name &lt;font color=&quot;#52687a&quot;&gt;text FK&lt;/font&gt;&lt;br&gt;product_name_lenght &lt;font color=&quot;#52687a&quot;&gt;integer &lt;/font&gt;&lt;br&gt;product_description_lenght &lt;font color=&quot;#52687a&quot;&gt;integer &lt;/font&gt;&lt;br&gt;product_photos_qty &lt;font color=&quot;#52687a&quot;&gt;integer &lt;/font&gt;&lt;br&gt;product_weight_g &lt;font color=&quot;#52687a&quot;&gt;integer &lt;/font&gt;&lt;br&gt;product_length_cm &lt;font color=&quot;#52687a&quot;&gt;integer &lt;/font&gt;&lt;br&gt;product_height_cm &lt;font color=&quot;#52687a&quot;&gt;integer &lt;/font&gt;&lt;br&gt;product_width_cm &lt;font color=&quot;#52687a&quot;&gt;integer &lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="1005" y="625" width="425" height="253" as="geometry" />
+        </mxCell>
+        <mxCell id="orders" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;orders&lt;/b&gt;&lt;/font&gt;&lt;br&gt;order_id &lt;font color=&quot;#52687a&quot;&gt;text PK&lt;/font&gt;&lt;br&gt;customer_id &lt;font color=&quot;#52687a&quot;&gt;text FK NN&lt;/font&gt;&lt;br&gt;order_status &lt;font color=&quot;#52687a&quot;&gt;text FK NN&lt;/font&gt;&lt;br&gt;order_purchase_timestamp &lt;font color=&quot;#52687a&quot;&gt;timestamp NN&lt;/font&gt;&lt;br&gt;order_approved_at &lt;font color=&quot;#52687a&quot;&gt;timestamp &lt;/font&gt;&lt;br&gt;order_delivered_carrier_date &lt;font color=&quot;#52687a&quot;&gt;timestamp &lt;/font&gt;&lt;br&gt;order_delivered_customer_date &lt;font color=&quot;#52687a&quot;&gt;timestamp &lt;/font&gt;&lt;br&gt;order_estimated_delivery_date &lt;font color=&quot;#52687a&quot;&gt;timestamp &lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="520" y="280" width="425" height="231" as="geometry" />
+        </mxCell>
+        <mxCell id="order_items" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;order_items&lt;/b&gt;&lt;/font&gt;&lt;br&gt;order_id &lt;font color=&quot;#52687a&quot;&gt;text PK FK&lt;/font&gt;&lt;br&gt;order_item_id &lt;font color=&quot;#52687a&quot;&gt;integer PK&lt;/font&gt;&lt;br&gt;product_id &lt;font color=&quot;#52687a&quot;&gt;text FK NN&lt;/font&gt;&lt;br&gt;seller_id &lt;font color=&quot;#52687a&quot;&gt;text FK NN&lt;/font&gt;&lt;br&gt;shipping_limit_date &lt;font color=&quot;#52687a&quot;&gt;timestamp NN&lt;/font&gt;&lt;br&gt;price &lt;font color=&quot;#52687a&quot;&gt;numeric(12,2) NN&lt;/font&gt;&lt;br&gt;freight_value &lt;font color=&quot;#52687a&quot;&gt;numeric(12,2) NN&lt;/font&gt;&lt;br&gt;&lt;i&gt;PK = (order_id, order_item_id).&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="1005" y="280" width="425" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="order_payments" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;order_payments&lt;/b&gt;&lt;/font&gt;&lt;br&gt;order_id &lt;font color=&quot;#52687a&quot;&gt;text PK FK&lt;/font&gt;&lt;br&gt;payment_sequential &lt;font color=&quot;#52687a&quot;&gt;integer PK&lt;/font&gt;&lt;br&gt;payment_type &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;payment_installments &lt;font color=&quot;#52687a&quot;&gt;integer NN&lt;/font&gt;&lt;br&gt;payment_value &lt;font color=&quot;#52687a&quot;&gt;numeric(12,2) NN&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="520" y="670" width="425" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="order_reviews" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;order_reviews&lt;/b&gt;&lt;/font&gt;&lt;br&gt;review_row_id &lt;font color=&quot;#52687a&quot;&gt;bigint PK ID&lt;/font&gt;&lt;br&gt;review_id &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;order_id &lt;font color=&quot;#52687a&quot;&gt;text FK NN&lt;/font&gt;&lt;br&gt;review_score &lt;font color=&quot;#52687a&quot;&gt;smallint NN&lt;/font&gt;&lt;br&gt;review_comment_title &lt;font color=&quot;#52687a&quot;&gt;text &lt;/font&gt;&lt;br&gt;review_comment_message &lt;font color=&quot;#52687a&quot;&gt;text &lt;/font&gt;&lt;br&gt;review_creation_date &lt;font color=&quot;#52687a&quot;&gt;timestamp NN&lt;/font&gt;&lt;br&gt;review_answer_timestamp &lt;font color=&quot;#52687a&quot;&gt;timestamp &lt;/font&gt;&lt;br&gt;&lt;i&gt;UNIQUE (review_id, order_id). A review ID may recur across orders.&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="35" y="670" width="425" height="276" as="geometry" />
+        </mxCell>
+        <mxCell id="geolocation" value="&lt;div style=&quot;line-height:140%&quot;&gt;&lt;font color=&quot;#114f60&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;geolocation&lt;/b&gt;&lt;/font&gt;&lt;br&gt;geolocation_id &lt;font color=&quot;#52687a&quot;&gt;bigint PK ID&lt;/font&gt;&lt;br&gt;zip_code_prefix &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;geolocation_lat &lt;font color=&quot;#52687a&quot;&gt;double precision NN&lt;/font&gt;&lt;br&gt;geolocation_lng &lt;font color=&quot;#52687a&quot;&gt;double precision NN&lt;/font&gt;&lt;br&gt;geolocation_city &lt;font color=&quot;#52687a&quot;&gt;text NN&lt;/font&gt;&lt;br&gt;geolocation_state &lt;font color=&quot;#52687a&quot;&gt;varchar(2) NN&lt;/font&gt;&lt;br&gt;&lt;i&gt;Multiple observations per ZIP. No address FK.&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=14;verticalAlign=middle;fontSize=14;strokeColor=#558594;fillColor=#f4fafb;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="670" width="425" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="customers_orders" edge="1" parent="1" source="customers" target="orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="order_statuses_orders" edge="1" parent="1" source="order_statuses" target="orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_order_items" edge="1" parent="1" source="orders" target="order_items" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_order_payments" edge="1" parent="1" source="orders" target="order_payments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=0.68;exitY=1;entryX=0.68;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_order_reviews" edge="1" parent="1" source="orders" target="order_reviews" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=0.18;exitY=1;entryX=0.85;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="products_order_items" edge="1" parent="1" source="products" target="order_items" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sellers_order_items" edge="1" parent="1" source="sellers" target="order_items" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERmandOne;endArrow=ERzeroToMany;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="category_translation_products" edge="1" parent="1" source="category_translation" target="products" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#385668;startArrow=ERzeroToOne;endArrow=ERzeroToMany;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Reading the diagram&lt;/b&gt;&lt;br&gt;PK primary key · FK foreign key · NN required · ID generated identity. Each parent can have zero or many children. Each child has one parent per connector, except a product can have zero or one category." style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#183344;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="22" width="425" height="160" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

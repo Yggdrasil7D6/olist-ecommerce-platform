@@ -1,0 +1,40 @@
+{
+  "postgresql": "16.16",
+  "source_rows": {
+    "category_translation": 71,
+    "customers": 99441,
+    "sellers": 3095,
+    "products": 32951,
+    "orders": 99441,
+    "order_items": 112650,
+    "order_payments": 103886,
+    "order_reviews": 99224,
+    "geolocation": 1000163
+  },
+  "database_rows": {
+    "category_translation": 73,
+    "customers": 99441,
+    "sellers": 3095,
+    "products": 32951,
+    "orders": 99441,
+    "order_items": 112650,
+    "order_payments": 103886,
+    "order_reviews": 99224,
+    "geolocation": 1000163,
+    "order_statuses": 8
+  },
+  "untranslated_category_product_counts": {
+    "pc_gamer": 3,
+    "portateis_cozinha_e_preparadores_de_alimentos": 10
+  },
+  "foreign_key_orphan_rows": {
+    "products.product_category_name -> category_translation.product_category_name": 0,
+    "orders.customer_id -> customers.customer_id": 0,
+    "orders.order_status -> order_statuses.order_status": 0,
+    "order_items.order_id -> orders.order_id": 0,
+    "order_items.product_id -> products.product_id": 0,
+    "order_items.seller_id -> sellers.seller_id": 0,
+    "order_payments.order_id -> orders.order_id": 0,
+    "order_reviews.order_id -> orders.order_id": 0
+  }
+}

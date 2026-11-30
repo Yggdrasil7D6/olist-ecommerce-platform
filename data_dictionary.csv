@@ -1,0 +1,56 @@
+table,source_file,source_column,db_column,postgres_type,nullable,source_key_position,db_key,foreign_key,definition
+category_translation,product_category_name_translation.csv,product_category_name,product_category_name,text,no,1,PK,,Portuguese category key as published by Olist.
+category_translation,product_category_name_translation.csv,product_category_name_english,product_category_name_english,text,yes,,,,English label provided in the translation file.
+customers,olist_customers_dataset.csv,customer_id,customer_id,text,no,1,PK,,Customer record ID used to join an order to its recorded address.
+customers,olist_customers_dataset.csv,customer_unique_id,customer_unique_id,text,no,,,,Buyer identifier shared by customer records for repeat purchases.
+customers,olist_customers_dataset.csv,customer_zip_code_prefix,customer_zip_code_prefix,text,no,,,,First five digits of the customer's Brazilian postal code. Preserve leading zeros.
+customers,olist_customers_dataset.csv,customer_city,customer_city,text,no,,,,Customer city as recorded.
+customers,olist_customers_dataset.csv,customer_state,customer_state,varchar(2),no,,,,Customer state abbreviation.
+sellers,olist_sellers_dataset.csv,seller_id,seller_id,text,no,1,PK,,Seller identifier.
+sellers,olist_sellers_dataset.csv,seller_zip_code_prefix,seller_zip_code_prefix,text,no,,,,First five digits of the seller's postal code. Preserve leading zeros.
+sellers,olist_sellers_dataset.csv,seller_city,seller_city,text,no,,,,Seller city as recorded.
+sellers,olist_sellers_dataset.csv,seller_state,seller_state,varchar(2),no,,,,Seller state abbreviation.
+products,olist_products_dataset.csv,product_id,product_id,text,no,1,PK,,Product identifier.
+products,olist_products_dataset.csv,product_category_name,product_category_name,text,yes,,,category_translation.product_category_name,Portuguese category assigned to the product.
+products,olist_products_dataset.csv,product_name_lenght,product_name_lenght,integer,yes,,,,Length of the product name in characters. The source spelling is retained.
+products,olist_products_dataset.csv,product_description_lenght,product_description_lenght,integer,yes,,,,Length of the product description in characters. The source spelling is retained.
+products,olist_products_dataset.csv,product_photos_qty,product_photos_qty,integer,yes,,,,Number of published product photos.
+products,olist_products_dataset.csv,product_weight_g,product_weight_g,integer,yes,,,,Product weight in grams.
+products,olist_products_dataset.csv,product_length_cm,product_length_cm,integer,yes,,,,Product length in centimetres.
+products,olist_products_dataset.csv,product_height_cm,product_height_cm,integer,yes,,,,Product height in centimetres.
+products,olist_products_dataset.csv,product_width_cm,product_width_cm,integer,yes,,,,Product width in centimetres.
+orders,olist_orders_dataset.csv,order_id,order_id,text,no,1,PK,,Order identifier.
+orders,olist_orders_dataset.csv,customer_id,customer_id,text,no,,,customers.customer_id,Customer record associated with this order.
+orders,olist_orders_dataset.csv,order_status,order_status,text,no,,,order_statuses.order_status,Lifecycle state recorded for the order.
+orders,olist_orders_dataset.csv,order_purchase_timestamp,order_purchase_timestamp,timestamp,no,,,,Timestamp when the customer placed the order.
+orders,olist_orders_dataset.csv,order_approved_at,order_approved_at,timestamp,yes,,,,Timestamp of payment approval for the order.
+orders,olist_orders_dataset.csv,order_delivered_carrier_date,order_delivered_carrier_date,timestamp,yes,,,,Timestamp when the order was handed to the carrier.
+orders,olist_orders_dataset.csv,order_delivered_customer_date,order_delivered_customer_date,timestamp,yes,,,,Recorded delivery timestamp at the customer's address.
+orders,olist_orders_dataset.csv,order_estimated_delivery_date,order_estimated_delivery_date,timestamp,yes,,,,Delivery estimate shown to the customer at purchase.
+order_items,olist_order_items_dataset.csv,order_id,order_id,text,no,1,PK part 1,orders.order_id,Order containing this item.
+order_items,olist_order_items_dataset.csv,order_item_id,order_item_id,integer,no,2,PK part 2,,Line number within the order. Starts at one.
+order_items,olist_order_items_dataset.csv,product_id,product_id,text,no,,,products.product_id,Product sold on this line.
+order_items,olist_order_items_dataset.csv,seller_id,seller_id,text,no,,,sellers.seller_id,Seller fulfilling this line.
+order_items,olist_order_items_dataset.csv,shipping_limit_date,shipping_limit_date,timestamp,no,,,,Seller's deadline for handing this item to the carrier.
+order_items,olist_order_items_dataset.csv,price,price,"numeric(12,2)",no,,,,Historical item price in Brazilian reais (BRL). Excludes freight.
+order_items,olist_order_items_dataset.csv,freight_value,freight_value,"numeric(12,2)",no,,,,Freight charged for this order item in BRL.
+order_payments,olist_order_payments_dataset.csv,order_id,order_id,text,no,1,PK part 1,orders.order_id,Order receiving the payment.
+order_payments,olist_order_payments_dataset.csv,payment_sequential,payment_sequential,integer,no,2,PK part 2,,Sequence number of a payment component within this order.
+order_payments,olist_order_payments_dataset.csv,payment_type,payment_type,text,no,,,,Recorded payment method.
+order_payments,olist_order_payments_dataset.csv,payment_installments,payment_installments,integer,no,,,,Number of instalments chosen for this payment component.
+order_payments,olist_order_payments_dataset.csv,payment_value,payment_value,"numeric(12,2)",no,,,,Paid amount for this payment component in BRL.
+order_reviews,,,review_row_id,bigint,no,,PK (identity),,Database-generated row identifier for an order-review association.
+order_reviews,olist_order_reviews_dataset.csv,review_id,review_id,text,no,1,UNIQUE part 1,,Source review ID. Its value may recur across orders.
+order_reviews,olist_order_reviews_dataset.csv,order_id,order_id,text,no,2,UNIQUE part 2,orders.order_id,Order to which the review applies.
+order_reviews,olist_order_reviews_dataset.csv,review_score,review_score,smallint,no,,,,Customer rating of the purchase experience from 1 through 5.
+order_reviews,olist_order_reviews_dataset.csv,review_comment_title,review_comment_title,text,yes,,,,Optional review title in the original language.
+order_reviews,olist_order_reviews_dataset.csv,review_comment_message,review_comment_message,text,yes,,,,Optional review message including original punctuation and line breaks.
+order_reviews,olist_order_reviews_dataset.csv,review_creation_date,review_creation_date,timestamp,no,,,,Creation timestamp of the review survey sent to the customer.
+order_reviews,olist_order_reviews_dataset.csv,review_answer_timestamp,review_answer_timestamp,timestamp,yes,,,,Timestamp when the customer answered the review survey.
+geolocation,,,geolocation_id,bigint,no,,PK (identity),,Database-generated identifier for one raw coordinate observation.
+geolocation,olist_geolocation_dataset.csv,geolocation_zip_code_prefix,zip_code_prefix,text,no,,,,Five-digit postal prefix. Multiple observations can share the same value.
+geolocation,olist_geolocation_dataset.csv,geolocation_lat,geolocation_lat,double precision,no,,,,Latitude of this observation in decimal degrees.
+geolocation,olist_geolocation_dataset.csv,geolocation_lng,geolocation_lng,double precision,no,,,,Longitude of this observation in decimal degrees.
+geolocation,olist_geolocation_dataset.csv,geolocation_city,geolocation_city,text,no,,,,City as written in this observation.
+geolocation,olist_geolocation_dataset.csv,geolocation_state,geolocation_state,varchar(2),no,,,,State abbreviation in this observation.
+order_statuses,,,order_status,text,no,,PK,,Permitted order state seeded by db/schema.sql.

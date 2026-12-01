@@ -1,0 +1,120 @@
+{
+ "group": "E0",
+ "query": "B5b",
+ "sql": "SELECT date_trunc('month', order_purchase_timestamp) AS month_start, count(*) AS order_count,\n       avg(extract(epoch FROM order_delivered_customer_date - order_purchase_timestamp) / 86400)\n           FILTER (WHERE order_status = 'delivered' AND order_delivered_customer_date >= order_purchase_timestamp)\n           AS mean_fulfilment_days\nFROM public.orders\nWHERE order_purchase_timestamp >= '2017-11-24'::timestamp AND order_purchase_timestamp < '2017-12-01'::timestamp\nGROUP BY 1 ORDER BY 1",
+ "median_execution_ms": 2.937,
+ "phase": "measured",
+ "iteration": 3,
+ "explain": [
+  {
+   "Plan": {
+    "Node Type": "Aggregate",
+    "Strategy": "Sorted",
+    "Partial Mode": "Simple",
+    "Parallel Aware": false,
+    "Async Capable": false,
+    "Startup Cost": 3495.94,
+    "Total Cost": 3616.48,
+    "Plan Rows": 3214,
+    "Plan Width": 48,
+    "Actual Startup Time": 2.927,
+    "Actual Total Time": 2.927,
+    "Actual Rows": 1.0,
+    "Actual Loops": 1,
+    "Disabled": false,
+    "Group Key": [
+     "(date_trunc('month'::text, order_purchase_timestamp))"
+    ],
+    "Shared Hit Blocks": 1809,
+    "Shared Read Blocks": 0,
+    "Shared Dirtied Blocks": 0,
+    "Shared Written Blocks": 0,
+    "Local Hit Blocks": 0,
+    "Local Read Blocks": 0,
+    "Local Dirtied Blocks": 0,
+    "Local Written Blocks": 0,
+    "Temp Read Blocks": 0,
+    "Temp Written Blocks": 0,
+    "Plans": [
+     {
+      "Node Type": "Sort",
+      "Parent Relationship": "Outer",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 3495.94,
+      "Total Cost": 3503.97,
+      "Plan Rows": 3215,
+      "Plan Width": 33,
+      "Actual Startup Time": 2.462,
+      "Actual Total Time": 2.521,
+      "Actual Rows": 3439.0,
+      "Actual Loops": 1,
+      "Disabled": false,
+      "Sort Key": [
+       "(date_trunc('month'::text, order_purchase_timestamp))"
+      ],
+      "Sort Method": "quicksort",
+      "Sort Space Used": 284,
+      "Sort Space Type": "Memory",
+      "Shared Hit Blocks": 1809,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0,
+      "Plans": [
+       {
+        "Node Type": "Seq Scan",
+        "Parent Relationship": "Outer",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Relation Name": "orders",
+        "Alias": "orders",
+        "Startup Cost": 0.0,
+        "Total Cost": 3308.65,
+        "Plan Rows": 3215,
+        "Plan Width": 33,
+        "Actual Startup Time": 0.002,
+        "Actual Total Time": 2.361,
+        "Actual Rows": 3439.0,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Filter": "((order_purchase_timestamp >= '2017-11-24 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2017-12-01 00:00:00'::timestamp without time zone))",
+        "Rows Removed by Filter": 96002,
+        "Shared Hit Blocks": 1809,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+       }
+      ]
+     }
+    ]
+   },
+   "Planning": {
+    "Shared Hit Blocks": 0,
+    "Shared Read Blocks": 0,
+    "Shared Dirtied Blocks": 0,
+    "Shared Written Blocks": 0,
+    "Local Hit Blocks": 0,
+    "Local Read Blocks": 0,
+    "Local Dirtied Blocks": 0,
+    "Local Written Blocks": 0,
+    "Temp Read Blocks": 0,
+    "Temp Written Blocks": 0
+   },
+   "Planning Time": 0.009,
+   "Triggers": [],
+   "Execution Time": 2.93
+  }
+ ]
+}

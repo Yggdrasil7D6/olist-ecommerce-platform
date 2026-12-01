@@ -1,0 +1,705 @@
+{
+ "run_id": "1a18efb1-22b1-486c-9078-6db565b3fb8f",
+ "started_utc": "2026-12-01T11:03:34.473420+00:00",
+ "hardware": {
+  "os": "macOS-26.6-arm64-arm-64bit",
+  "architecture": "arm64",
+  "python": "3.12.14",
+  "psycopg2": "2.9.10 (dt dec pq3 ext lo64)",
+  "chip": "Apple M5",
+  "cores": "proc 10:4:6:0",
+  "memory": "16 GB",
+  "macos": "26.6"
+ },
+ "warmups": 3,
+ "measurements": 20,
+ "index_groups": {
+  "E0": {
+   "total_bytes": 70311936,
+   "by_table": {
+    "category_translation": 16384,
+    "customers": 7856128,
+    "geolocation": 22487040,
+    "order_items": 6668288,
+    "order_payments": 8052736,
+    "order_reviews": 14483456,
+    "order_statuses": 16384,
+    "orders": 7864320,
+    "products": 2605056,
+    "sellers": 262144
+   },
+   "catalog": [
+    [
+     "category_translation_pkey",
+     "category_translation",
+     16407,
+     "CREATE UNIQUE INDEX category_translation_pkey ON public.category_translation USING btree (product_category_name)",
+     true,
+     true
+    ],
+    [
+     "customers_pkey",
+     "customers",
+     16420,
+     "CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (customer_id)",
+     true,
+     true
+    ],
+    [
+     "geolocation_pkey",
+     "geolocation",
+     16556,
+     "CREATE UNIQUE INDEX geolocation_pkey ON public.geolocation USING btree (geolocation_id)",
+     true,
+     true
+    ],
+    [
+     "order_items_pkey",
+     "order_items",
+     16483,
+     "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (order_id, order_item_id)",
+     true,
+     true
+    ],
+    [
+     "order_payments_pkey",
+     "order_payments",
+     16513,
+     "CREATE UNIQUE INDEX order_payments_pkey ON public.order_payments USING btree (order_id, payment_sequential)",
+     true,
+     true
+    ],
+    [
+     "order_reviews_pkey",
+     "order_reviews",
+     16532,
+     "CREATE UNIQUE INDEX order_reviews_pkey ON public.order_reviews USING btree (review_row_id)",
+     true,
+     true
+    ],
+    [
+     "order_statuses_pkey",
+     "order_statuses",
+     16399,
+     "CREATE UNIQUE INDEX order_statuses_pkey ON public.order_statuses USING btree (order_status)",
+     true,
+     true
+    ],
+    [
+     "orders_pkey",
+     "orders",
+     16456,
+     "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)",
+     true,
+     true
+    ],
+    [
+     "products_pkey",
+     "products",
+     16440,
+     "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (product_id)",
+     true,
+     true
+    ],
+    [
+     "sellers_pkey",
+     "sellers",
+     16432,
+     "CREATE UNIQUE INDEX sellers_pkey ON public.sellers USING btree (seller_id)",
+     true,
+     true
+    ],
+    [
+     "uq_review_order",
+     "order_reviews",
+     16534,
+     "CREATE UNIQUE INDEX uq_review_order ON public.order_reviews USING btree (review_id, order_id)",
+     true,
+     true
+    ]
+   ]
+  },
+  "E1": {
+   "total_bytes": 109608960,
+   "by_table": {
+    "category_translation": 16384,
+    "customers": 15425536,
+    "geolocation": 32096256,
+    "order_items": 11493376,
+    "order_payments": 8052736,
+    "order_reviews": 22462464,
+    "order_statuses": 16384,
+    "orders": 16850944,
+    "products": 2932736,
+    "sellers": 262144
+   },
+   "catalog": [
+    [
+     "category_translation_pkey",
+     "category_translation",
+     16407,
+     "CREATE UNIQUE INDEX category_translation_pkey ON public.category_translation USING btree (product_category_name)",
+     true,
+     true
+    ],
+    [
+     "customers_pkey",
+     "customers",
+     16420,
+     "CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (customer_id)",
+     true,
+     true
+    ],
+    [
+     "geolocation_pkey",
+     "geolocation",
+     16556,
+     "CREATE UNIQUE INDEX geolocation_pkey ON public.geolocation USING btree (geolocation_id)",
+     true,
+     true
+    ],
+    [
+     "idx_customers_unique_id",
+     "customers",
+     16558,
+     "CREATE INDEX idx_customers_unique_id ON public.customers USING btree (customer_unique_id)",
+     false,
+     true
+    ],
+    [
+     "idx_geo_zip",
+     "geolocation",
+     16564,
+     "CREATE INDEX idx_geo_zip ON public.geolocation USING btree (zip_code_prefix)",
+     false,
+     true
+    ],
+    [
+     "idx_items_product",
+     "order_items",
+     16560,
+     "CREATE INDEX idx_items_product ON public.order_items USING btree (product_id)",
+     false,
+     true
+    ],
+    [
+     "idx_items_seller",
+     "order_items",
+     16561,
+     "CREATE INDEX idx_items_seller ON public.order_items USING btree (seller_id)",
+     false,
+     true
+    ],
+    [
+     "idx_orders_customer_purchase",
+     "orders",
+     16559,
+     "CREATE INDEX idx_orders_customer_purchase ON public.orders USING btree (customer_id, order_purchase_timestamp)",
+     false,
+     true
+    ],
+    [
+     "idx_products_category",
+     "products",
+     16563,
+     "CREATE INDEX idx_products_category ON public.products USING btree (product_category_name)",
+     false,
+     true
+    ],
+    [
+     "idx_reviews_order",
+     "order_reviews",
+     16562,
+     "CREATE INDEX idx_reviews_order ON public.order_reviews USING btree (order_id)",
+     false,
+     true
+    ],
+    [
+     "order_items_pkey",
+     "order_items",
+     16483,
+     "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (order_id, order_item_id)",
+     true,
+     true
+    ],
+    [
+     "order_payments_pkey",
+     "order_payments",
+     16513,
+     "CREATE UNIQUE INDEX order_payments_pkey ON public.order_payments USING btree (order_id, payment_sequential)",
+     true,
+     true
+    ],
+    [
+     "order_reviews_pkey",
+     "order_reviews",
+     16532,
+     "CREATE UNIQUE INDEX order_reviews_pkey ON public.order_reviews USING btree (review_row_id)",
+     true,
+     true
+    ],
+    [
+     "order_statuses_pkey",
+     "order_statuses",
+     16399,
+     "CREATE UNIQUE INDEX order_statuses_pkey ON public.order_statuses USING btree (order_status)",
+     true,
+     true
+    ],
+    [
+     "orders_pkey",
+     "orders",
+     16456,
+     "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)",
+     true,
+     true
+    ],
+    [
+     "products_pkey",
+     "products",
+     16440,
+     "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (product_id)",
+     true,
+     true
+    ],
+    [
+     "sellers_pkey",
+     "sellers",
+     16432,
+     "CREATE UNIQUE INDEX sellers_pkey ON public.sellers USING btree (seller_id)",
+     true,
+     true
+    ],
+    [
+     "uq_review_order",
+     "order_reviews",
+     16534,
+     "CREATE UNIQUE INDEX uq_review_order ON public.order_reviews USING btree (review_id, order_id)",
+     true,
+     true
+    ]
+   ]
+  },
+  "E2": {
+   "total_bytes": 111853568,
+   "by_table": {
+    "category_translation": 16384,
+    "customers": 15425536,
+    "geolocation": 32096256,
+    "order_items": 11493376,
+    "order_payments": 8052736,
+    "order_reviews": 22462464,
+    "order_statuses": 16384,
+    "orders": 19095552,
+    "products": 2932736,
+    "sellers": 262144
+   },
+   "catalog": [
+    [
+     "category_translation_pkey",
+     "category_translation",
+     16407,
+     "CREATE UNIQUE INDEX category_translation_pkey ON public.category_translation USING btree (product_category_name)",
+     true,
+     true
+    ],
+    [
+     "customers_pkey",
+     "customers",
+     16420,
+     "CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (customer_id)",
+     true,
+     true
+    ],
+    [
+     "geolocation_pkey",
+     "geolocation",
+     16556,
+     "CREATE UNIQUE INDEX geolocation_pkey ON public.geolocation USING btree (geolocation_id)",
+     true,
+     true
+    ],
+    [
+     "idx_customers_unique_id",
+     "customers",
+     16558,
+     "CREATE INDEX idx_customers_unique_id ON public.customers USING btree (customer_unique_id)",
+     false,
+     true
+    ],
+    [
+     "idx_geo_zip",
+     "geolocation",
+     16564,
+     "CREATE INDEX idx_geo_zip ON public.geolocation USING btree (zip_code_prefix)",
+     false,
+     true
+    ],
+    [
+     "idx_items_product",
+     "order_items",
+     16560,
+     "CREATE INDEX idx_items_product ON public.order_items USING btree (product_id)",
+     false,
+     true
+    ],
+    [
+     "idx_items_seller",
+     "order_items",
+     16561,
+     "CREATE INDEX idx_items_seller ON public.order_items USING btree (seller_id)",
+     false,
+     true
+    ],
+    [
+     "idx_orders_customer_purchase",
+     "orders",
+     16559,
+     "CREATE INDEX idx_orders_customer_purchase ON public.orders USING btree (customer_id, order_purchase_timestamp)",
+     false,
+     true
+    ],
+    [
+     "idx_orders_purchase_timestamp",
+     "orders",
+     16809,
+     "CREATE INDEX idx_orders_purchase_timestamp ON public.orders USING btree (order_purchase_timestamp)",
+     false,
+     true
+    ],
+    [
+     "idx_products_category",
+     "products",
+     16563,
+     "CREATE INDEX idx_products_category ON public.products USING btree (product_category_name)",
+     false,
+     true
+    ],
+    [
+     "idx_reviews_order",
+     "order_reviews",
+     16562,
+     "CREATE INDEX idx_reviews_order ON public.order_reviews USING btree (order_id)",
+     false,
+     true
+    ],
+    [
+     "order_items_pkey",
+     "order_items",
+     16483,
+     "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (order_id, order_item_id)",
+     true,
+     true
+    ],
+    [
+     "order_payments_pkey",
+     "order_payments",
+     16513,
+     "CREATE UNIQUE INDEX order_payments_pkey ON public.order_payments USING btree (order_id, payment_sequential)",
+     true,
+     true
+    ],
+    [
+     "order_reviews_pkey",
+     "order_reviews",
+     16532,
+     "CREATE UNIQUE INDEX order_reviews_pkey ON public.order_reviews USING btree (review_row_id)",
+     true,
+     true
+    ],
+    [
+     "order_statuses_pkey",
+     "order_statuses",
+     16399,
+     "CREATE UNIQUE INDEX order_statuses_pkey ON public.order_statuses USING btree (order_status)",
+     true,
+     true
+    ],
+    [
+     "orders_pkey",
+     "orders",
+     16456,
+     "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)",
+     true,
+     true
+    ],
+    [
+     "products_pkey",
+     "products",
+     16440,
+     "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (product_id)",
+     true,
+     true
+    ],
+    [
+     "sellers_pkey",
+     "sellers",
+     16432,
+     "CREATE UNIQUE INDEX sellers_pkey ON public.sellers USING btree (seller_id)",
+     true,
+     true
+    ],
+    [
+     "uq_review_order",
+     "order_reviews",
+     16534,
+     "CREATE UNIQUE INDEX uq_review_order ON public.order_reviews USING btree (review_id, order_id)",
+     true,
+     true
+    ]
+   ]
+  }
+ },
+ "result_checks": {
+  "E0": {
+   "B1": {
+    "row_count": 2,
+    "sha256": "ab38ad5d65a38ad4949ccea1af039d7aec4521459d4148eb2a9f0047d0bc91f6"
+   },
+   "B2": {
+    "row_count": 1,
+    "sha256": "e7271c5a13eb8513427faa33a7f5cdf19f1db3a8b7a04e06ab0e4925fdf376d4"
+   },
+   "B3": {
+    "row_count": 1,
+    "sha256": "e8ca437f3a1e1e3def21d024586d01a5d2fa7088949d6125f1c38a4d8a703562"
+   },
+   "B4": {
+    "row_count": 74,
+    "sha256": "efaed599c547ff39a83d80592a76fa7fa6a8206b1dcf84b7638d3a4ef7bfde3a"
+   },
+   "B5a": {
+    "row_count": 3,
+    "sha256": "b7cfc3e2681792a1be47e6d5fa4092d98971327065204d0f029afc1e56cbc2e9"
+   },
+   "B5b": {
+    "row_count": 1,
+    "sha256": "f25acca20239037ae690e2ca23201ccc74a82fef90b9ac53afc421aea9e6f4dd"
+   }
+  },
+  "E1": {
+   "B1": {
+    "row_count": 2,
+    "sha256": "ab38ad5d65a38ad4949ccea1af039d7aec4521459d4148eb2a9f0047d0bc91f6"
+   },
+   "B2": {
+    "row_count": 1,
+    "sha256": "e7271c5a13eb8513427faa33a7f5cdf19f1db3a8b7a04e06ab0e4925fdf376d4"
+   },
+   "B3": {
+    "row_count": 1,
+    "sha256": "e8ca437f3a1e1e3def21d024586d01a5d2fa7088949d6125f1c38a4d8a703562"
+   },
+   "B4": {
+    "row_count": 74,
+    "sha256": "efaed599c547ff39a83d80592a76fa7fa6a8206b1dcf84b7638d3a4ef7bfde3a"
+   },
+   "B5a": {
+    "row_count": 3,
+    "sha256": "b7cfc3e2681792a1be47e6d5fa4092d98971327065204d0f029afc1e56cbc2e9"
+   },
+   "B5b": {
+    "row_count": 1,
+    "sha256": "f25acca20239037ae690e2ca23201ccc74a82fef90b9ac53afc421aea9e6f4dd"
+   }
+  },
+  "E2": {
+   "B1": {
+    "row_count": 2,
+    "sha256": "ab38ad5d65a38ad4949ccea1af039d7aec4521459d4148eb2a9f0047d0bc91f6"
+   },
+   "B2": {
+    "row_count": 1,
+    "sha256": "e7271c5a13eb8513427faa33a7f5cdf19f1db3a8b7a04e06ab0e4925fdf376d4"
+   },
+   "B3": {
+    "row_count": 1,
+    "sha256": "e8ca437f3a1e1e3def21d024586d01a5d2fa7088949d6125f1c38a4d8a703562"
+   },
+   "B4": {
+    "row_count": 74,
+    "sha256": "efaed599c547ff39a83d80592a76fa7fa6a8206b1dcf84b7638d3a4ef7bfde3a"
+   },
+   "B5a": {
+    "row_count": 3,
+    "sha256": "b7cfc3e2681792a1be47e6d5fa4092d98971327065204d0f029afc1e56cbc2e9"
+   },
+   "B5b": {
+    "row_count": 1,
+    "sha256": "f25acca20239037ae690e2ca23201ccc74a82fef90b9ac53afc421aea9e6f4dd"
+   }
+  }
+ },
+ "git_base": "1b81973645f3e2dfd31df428585fd48ec783bcfa",
+ "server_version": "19.0 (Postgres.app)",
+ "pg_settings": {
+  "shared_buffers": "128MB",
+  "work_mem": "4MB",
+  "effective_cache_size": "4GB",
+  "random_page_cost": "4",
+  "seq_page_cost": "1",
+  "enable_seqscan": "on",
+  "block_size": "8192",
+  "jit": "off",
+  "track_io_timing": "off",
+  "max_parallel_workers_per_gather": "2",
+  "effective_io_concurrency": "16",
+  "default_statistics_target": "100"
+ },
+ "sql": {
+  "B1": "SELECT o.order_id, o.order_purchase_timestamp, p.order_payment_value,\n       sum(p.order_payment_value) OVER () AS buyer_payment_value\nFROM public.customers c JOIN public.orders o USING (customer_id)\nCROSS JOIN LATERAL (\n    SELECT coalesce(sum(op.payment_value), 0) AS order_payment_value\n    FROM public.order_payments op WHERE op.order_id = o.order_id\n) p\nWHERE c.customer_unique_id = '00172711b30d52eea8b313a7f2cced02'\nORDER BY o.order_purchase_timestamp, o.order_id",
+  "B2": "SELECT p.product_category_name, coalesce(t.product_category_name_english, p.product_category_name) AS label,\n       count(DISTINCT i.order_id) AS order_count, count(*) AS item_count,\n       sum(i.price) AS merchandise_value, sum(i.freight_value) AS freight_value,\n       sum(i.price + i.freight_value) AS order_item_total\nFROM public.products p JOIN public.order_items i USING (product_id)\nLEFT JOIN public.category_translation t USING (product_category_name)\nWHERE p.product_category_name = 'instrumentos_musicais'\nGROUP BY p.product_category_name, t.product_category_name_english",
+  "B3": "SELECT s.seller_id, s.seller_state, s.seller_city,\n       count(DISTINCT i.order_id) AS order_count, count(*) AS item_count,\n       count(DISTINCT i.product_id) AS distinct_products, sum(i.price) AS merchandise_value,\n       sum(i.freight_value) AS freight_value, sum(i.price + i.freight_value) AS order_item_total\nFROM public.sellers s JOIN public.order_items i USING (seller_id)\nWHERE s.seller_id = '014d9a685fd57276679edd00e07089e5'\nGROUP BY s.seller_id",
+  "B4": "SELECT category_key, category_label, order_count, item_count, merchandise_value,\n       freight_value, order_item_total, sales_rank\nFROM public.v_m5_category_sales\nORDER BY sales_rank, category_key NULLS LAST",
+  "B5a": "SELECT date_trunc('month', order_purchase_timestamp) AS month_start, count(*) AS order_count,\n       avg(extract(epoch FROM order_delivered_customer_date - order_purchase_timestamp) / 86400)\n           FILTER (WHERE order_status = 'delivered' AND order_delivered_customer_date >= order_purchase_timestamp)\n           AS mean_fulfilment_days\nFROM public.orders\nWHERE order_purchase_timestamp >= '2017-10-01'::timestamp AND order_purchase_timestamp < '2018-01-01'::timestamp\nGROUP BY 1 ORDER BY 1",
+  "B5b": "SELECT date_trunc('month', order_purchase_timestamp) AS month_start, count(*) AS order_count,\n       avg(extract(epoch FROM order_delivered_customer_date - order_purchase_timestamp) / 86400)\n           FILTER (WHERE order_status = 'delivered' AND order_delivered_customer_date >= order_purchase_timestamp)\n           AS mean_fulfilment_days\nFROM public.orders\nWHERE order_purchase_timestamp >= '2017-11-24'::timestamp AND order_purchase_timestamp < '2017-12-01'::timestamp\nGROUP BY 1 ORDER BY 1"
+ },
+ "restored_catalog": [
+  [
+   "category_translation_pkey",
+   "category_translation",
+   16407,
+   "CREATE UNIQUE INDEX category_translation_pkey ON public.category_translation USING btree (product_category_name)",
+   true,
+   true
+  ],
+  [
+   "customers_pkey",
+   "customers",
+   16420,
+   "CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (customer_id)",
+   true,
+   true
+  ],
+  [
+   "geolocation_pkey",
+   "geolocation",
+   16556,
+   "CREATE UNIQUE INDEX geolocation_pkey ON public.geolocation USING btree (geolocation_id)",
+   true,
+   true
+  ],
+  [
+   "idx_customers_unique_id",
+   "customers",
+   16558,
+   "CREATE INDEX idx_customers_unique_id ON public.customers USING btree (customer_unique_id)",
+   false,
+   true
+  ],
+  [
+   "idx_geo_zip",
+   "geolocation",
+   16564,
+   "CREATE INDEX idx_geo_zip ON public.geolocation USING btree (zip_code_prefix)",
+   false,
+   true
+  ],
+  [
+   "idx_items_product",
+   "order_items",
+   16560,
+   "CREATE INDEX idx_items_product ON public.order_items USING btree (product_id)",
+   false,
+   true
+  ],
+  [
+   "idx_items_seller",
+   "order_items",
+   16561,
+   "CREATE INDEX idx_items_seller ON public.order_items USING btree (seller_id)",
+   false,
+   true
+  ],
+  [
+   "idx_orders_customer_purchase",
+   "orders",
+   16559,
+   "CREATE INDEX idx_orders_customer_purchase ON public.orders USING btree (customer_id, order_purchase_timestamp)",
+   false,
+   true
+  ],
+  [
+   "idx_products_category",
+   "products",
+   16563,
+   "CREATE INDEX idx_products_category ON public.products USING btree (product_category_name)",
+   false,
+   true
+  ],
+  [
+   "idx_reviews_order",
+   "order_reviews",
+   16562,
+   "CREATE INDEX idx_reviews_order ON public.order_reviews USING btree (order_id)",
+   false,
+   true
+  ],
+  [
+   "order_items_pkey",
+   "order_items",
+   16483,
+   "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (order_id, order_item_id)",
+   true,
+   true
+  ],
+  [
+   "order_payments_pkey",
+   "order_payments",
+   16513,
+   "CREATE UNIQUE INDEX order_payments_pkey ON public.order_payments USING btree (order_id, payment_sequential)",
+   true,
+   true
+  ],
+  [
+   "order_reviews_pkey",
+   "order_reviews",
+   16532,
+   "CREATE UNIQUE INDEX order_reviews_pkey ON public.order_reviews USING btree (review_row_id)",
+   true,
+   true
+  ],
+  [
+   "order_statuses_pkey",
+   "order_statuses",
+   16399,
+   "CREATE UNIQUE INDEX order_statuses_pkey ON public.order_statuses USING btree (order_status)",
+   true,
+   true
+  ],
+  [
+   "orders_pkey",
+   "orders",
+   16456,
+   "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)",
+   true,
+   true
+  ],
+  [
+   "products_pkey",
+   "products",
+   16440,
+   "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (product_id)",
+   true,
+   true
+  ],
+  [
+   "sellers_pkey",
+   "sellers",
+   16432,
+   "CREATE UNIQUE INDEX sellers_pkey ON public.sellers USING btree (seller_id)",
+   true,
+   true
+  ],
+  [
+   "uq_review_order",
+   "order_reviews",
+   16534,
+   "CREATE UNIQUE INDEX uq_review_order ON public.order_reviews USING btree (review_id, order_id)",
+   true,
+   true
+  ]
+ ],
+ "post_restore_pytest": "..............                                                           [100%]\n14 passed in 4.18s",
+ "finished_utc": "2026-12-01T11:03:54.032650+00:00"
+}

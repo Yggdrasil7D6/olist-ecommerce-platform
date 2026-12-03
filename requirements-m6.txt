@@ -1,2 +1,7 @@
 -r requirements-m2.txt
 pytest==9.2.0
+# Match the reviewed M4 backend requirements; keep the original .venv unchanged.
+fastapi==0.115.12
+pydantic>=2,<3
+uvicorn==0.34.3
+httpx==0.28.1

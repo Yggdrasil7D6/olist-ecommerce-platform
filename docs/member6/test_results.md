@@ -2,9 +2,144 @@
 
 Date: 2026-12-04 (Asia/Shanghai). Base revision:
 `1b4680028255b51687abe28af6b91c90a4af0fa9`; branch `member6-testing`.
-These are M6 session results, not the historical M1/M2/M5 report results.
-The initial runs are retained below as history; the post-review delivery runs
-are identified separately and determine the current handoff status.
+These are M6-observed local results, distinct from other members' reports.
+Stage 2 below supersedes earlier PENDING statements. Stage-1 results remain
+preserved as history and in checkpoint commit `7d57803`.
+
+## Stage 2: current results
+
+Remote checks confirmed main at the base SHA above, merged M5 PR #2, and open M4
+PR #3 at `06b58699d8c6a627eb4474d8980151877a7456f1` in
+`xqw111111/olist-ecommerce-platform`. No M3 PR was found. Git fetch over HTTP/1.1
+failed to reach github.com. Official GitHub codeload supplied the exact M4 source
+snapshot instead; no fetch success, branch merge or M4 business fix is claimed.
+The source is outside versioned code in ignored `local-results/member6/stage2/`.
+
+### Full data and M5 independent regression
+
+No CSV/archive was found under Desktop, Downloads or Documents. The README's
+Kaggle version-2 endpoint supplied the archive. SHA-256 was exactly
+`967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784`.
+Original ZIP is retained under `local-results/member6/stage2/olist-v2.zip`;
+nine unmodified CSVs are in ignored `data/raw/`.
+
+`olist_m5_bench` did not exist and was created from template0, UTF8. The unchanged
+schema was applied via psycopg2. Original M2 commands were run with PGHOST=/tmp,
+PGPORT=5432 and PGUSER=wyx:
+
+```sh
+.venv/bin/python scripts/import_olist.py --database olist_m5_bench --data-dir data/raw --keep-untranslated --receipt local-results/member6/stage2/full-import.json
+.venv/bin/python scripts/verify_olist.py --database olist_m5_bench --data-dir data/raw
+```
+
+The wrapper supplied the environment above. Import committed 1,550,922 source
+records; eight FK orphan counts were zero. The source comparison returned
+missing=0 and extra=0 for all ten tables. Original `db/analytics_views.sql` was
+then executed via psycopg2; all nine documented views exist.
+
+| Table | Actual rows |
+| --- | ---: |
+| category_translation | 73 |
+| customers | 99,441 |
+| sellers | 3,095 |
+| products | 32,951 |
+| orders | 99,441 |
+| order_items | 112,650 |
+| order_payments | 103,886 |
+| order_reviews | 99,224 |
+| geolocation | 1,000,163 |
+| order_statuses | 8 |
+| Total stored | 1,550,932 |
+
+The difference from source counts is the documented two untranslated category
+keys and eight status seeds, not fabricated business data.
+
+```sh
+PGHOST=/tmp PGPORT=5432 PGUSER=wyx PGDATABASE=olist_m5_bench .venv/bin/python -m pytest tests/test_analytics.py -v -ra --junitxml=local-results/member6/stage2/m5-tests.xml
+```
+
+Observed: **14 passed in 5.51s**, 0 failures, 0 errors, 0 skips. These tests were
+written by M5; M6 independently ran them on PostgreSQL 16.16 / Python 3.12.10.
+This does not repeat or validate M5's historical performance benchmark timings.
+
+### M4 backend and M6 API regression
+
+A separate Python 3.12.10 venv was installed using updated requirements-m6.txt
+and the pinned snapshot's backend/requirements.txt. Pip check passed. Observed
+versions include FastAPI 0.115.12, uvicorn 0.34.3, pydantic 2.14.4, Starlette 0.46.2,
+httpx 0.28.1, pytest 9.2.0 and psycopg2 2.9.10. The original `.venv` was not changed.
+The ignored path files are `backend-environment-path.txt` and
+`backend-source-path.txt` under the stage2 evidence directory.
+
+Actual pytest subprocess arguments were equivalent to the following shell form
+(the path variables are read from those generated path files):
+
+```sh
+M6_API_ENV=$(cat local-results/member6/stage2/backend-environment-path.txt)
+export OLIST_M4_ROOT=$(cat local-results/member6/stage2/backend-source-path.txt)
+PGHOST=/tmp PGPORT=5432 PGUSER=wyx PGDATABASE=olist_m5_bench OLIST_TEST_ADMIN_DB=postgres "$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py tests/test_m2_import.py tests/test_analytics.py -v -ra --tb=short --junitxml=local-results/member6/stage2/integrated-tests.xml
+```
+
+Observed: **3 failed, 86 passed, 1 warning, 5 subtests passed in 13.29s**.
+There were **89 top-level items, 0 errors and 0 skips**. Breakdown:
+
+| Authorship / scope | Passed | Failed | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| M6 original DB cases | 18 | 0 | 0 | 0 |
+| M6 new M4 API cases | 53 | 3 | 0 | 0 |
+| M2 existing importer case | 1 | 0 | 0 | 0 |
+| M5 existing analytics cases | 14 | 0 | 0 | 0 |
+| Total top-level | 86 | 3 | 0 | 0 |
+
+Five M2 subtests are reported separately. JUnit suite attribute `tests=94`
+includes them; the XML has 89 top-level testcase elements. Repeated M5/DB runs
+must not be added again to the independent-test count.
+
+The three failures are reproducible NUL-input server errors in product keyword,
+product category and buyer ID. Expected 422, actual 500. A separate real-DB
+reproduction confirmed psycopg2 value adaptation raises ValueError. See
+[bug_report.md](bug_report.md), M6-M4-001, owner M4. Assertions were retained.
+These failures are defects in the unchanged reviewed app, not the earlier
+intentional mutation experiments. No xfail or mock was introduced.
+One dependency deprecation warning concerned Starlette's use of an AnyIO alias;
+it did not cause a test failure and was not suppressed.
+
+### Original environment preservation and live HTTP smoke
+
+```sh
+PGHOST=/tmp PGPORT=5432 PGUSER=wyx OLIST_TEST_ADMIN_DB=postgres .venv/bin/python -m pytest tests/test_api_db.py tests/test_m2_import.py -k 'not TestM4ReadAPI' -v -ra --junitxml=local-results/member6/stage2/original-environment-tests.xml
+```
+
+Observed: **19 passed, 56 deselected, 5 subtests passed in 1.64s**; 0 failures,
+errors or skips. The 56 new API cases were deliberately outside this preservation
+run, not skipped. The complete stage-1 test source remains an identical prefix
+of the extended module compared with checkpoint `7d57803`.
+
+The real Uvicorn entry point `backend.main:app` was also started with `--app-dir`
+pointing to the pinned source, listening only on 127.0.0.1 and a generated port.
+Actual OpenAPI was saved; all six route shapes returned 200 on appropriate smoke
+requests. Full-data analytics headline was 99,441 orders and payment_value
+`16008872.12`. M4's sample order had four items, two payments and one review.
+The server was stopped after verification. This is not a browser/frontend test.
+
+After all HTTP verification, the unchanged M2 verifier was run again against
+olist_m5_bench: all ten tables still reported missing=0 and extra=0, with exit 0.
+
+API test writes/seeding were confined to generated databases. Each case's cleanup
+compared all table rows and sequence values, including the three failing cases.
+Final checks found no M6/M2 test database leftovers, nine benchmark views, the
+full-data row counts above, and only the original eight status rows in olist_test.
+An initial/post-import protected snapshot also confirmed its data and constraints
+were unchanged. No existing database was dropped.
+
+Current evidence under ignored `local-results/member6/stage2/` includes
+import/verify logs, full-import.json, full-database.json, m5-tests.xml/log,
+integrated-tests.xml/log, original-environment-tests.xml, openapi.json,
+http-smoke.json, uvicorn.log, backend-install.log, m4-source-hashes.json,
+nul-error-causes.json, bug-reproduction.log, and final-database-check.json.
+The exact source snapshot and dependency environment remain local, not versioned.
+
+## Stage 1: historical environment and database inspection
 
 ## Environment and database inspection
 
@@ -43,7 +178,7 @@ executing the unchanged `db/schema.sql` with psycopg2. This created ten tables,
 eight foreign keys, ten primary keys and the composite review uniqueness rule.
 No schema file was edited, and no existing database was deleted.
 
-## Executed test commands
+## Stage 1: historical executed test commands
 
 ### Initial implementation runs (historical)
 
@@ -133,7 +268,7 @@ not three separately collected cases. Pytest's JUnit suite `tests` attribute is
 24 here because it includes the five subtests; the XML has 19 top-level testcase
 elements. Do not report 24 independent tests.
 
-## Post-run preservation check
+## Stage 1: historical post-run preservation check
 
 A separate read-only psycopg2 connection inspected all ten `olist_test` tables and
 the database catalog after the regression run:
@@ -168,7 +303,7 @@ and 16 deliberately induced failures are documented in
 [quality_review.md](quality_review.md); those expected failures do not represent
 failures of the original project tests.
 
-No original-project test failures occurred in the initial or post-fix runs.
+No original-project test failures occurred in those stage-1 initial or post-fix runs.
 No assertion was removed or
 weakened. Expected SQL constraint errors are successful negative cases, not
 failed tests. No application business code was modified.

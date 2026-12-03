@@ -283,3 +283,344 @@ def test_original_schema_checks(database_factory):
                 assert cur.fetchone() == (0,)
             cur.execute("SELECT count(*) FROM order_statuses")
             assert cur.fetchone() == (8,)
+
+
+# Stage 2: real M4 application + real disposable PostgreSQL databases.
+# Environment overrides select the DB; no cursor, SQL result or route is mocked.
+@pytest.fixture(scope="session")
+def m4_app():
+    import importlib
+    import sys
+
+    source = Path(os.environ.get("OLIST_M4_ROOT", str(ROOT))).resolve()
+    if not (source / "backend/main.py").is_file():
+        if "OLIST_M4_ROOT" in os.environ:
+            pytest.fail("OLIST_M4_ROOT does not contain backend/main.py")
+        pytest.skip("M4 backend is not merged; set OLIST_M4_ROOT to its reviewed checkout")
+    sys.path.insert(0, str(source))
+    try:
+        module = importlib.import_module("backend.main")
+        assert Path(module.__file__).resolve() == source / "backend/main.py"
+        yield module.app
+    finally:
+        sys.path.remove(str(source))
+
+
+@pytest.fixture
+def api_db(db, monkeypatch):
+    """Seed edge cases without ever using the M5 full-data snapshot."""
+    db.autocommit = True
+    with db.cursor() as cur:
+        cur.execute((ROOT / "db/analytics_views.sql").read_text(encoding="utf-8"))
+    db.autocommit = False
+    with db.cursor() as cur:
+        cur.execute("INSERT INTO customers VALUES (%s,%s,%s,%s,%s)",
+                    ("c2", "buyer1", "01001", "Sao Paulo", "SP"))
+        cur.execute("UPDATE orders SET customer_id=%s WHERE order_id=%s", ("c2", "o2"))
+        cur.execute("INSERT INTO customers VALUES (%s,%s,%s,%s,%s)",
+                    ("c3", "buyer2", "01001", "Other City", "SP"))
+        cur.execute("INSERT INTO orders (order_id,customer_id,order_status,order_purchase_timestamp) "
+                    "VALUES (%s,%s,%s,%s)", ("o3", "c3", "created", "2018-03-01"))
+        cur.execute("UPDATE orders SET order_status=%s,order_approved_at=%s,"
+                    "order_delivered_carrier_date=%s,order_delivered_customer_date=%s,"
+                    "order_estimated_delivery_date=%s WHERE order_id=%s",
+                    ("delivered", "2018-01-02", "2018-01-03", "2018-01-05", "2018-01-06", "o1"))
+        cur.execute("INSERT INTO category_translation VALUES (%s,%s)", ("sem_traducao", None))
+        cur.executemany("INSERT INTO products (product_id,product_category_name) VALUES (%s,%s)",
+                        [("p2", "livros"), ("p3", None), ("p4", "sem_traducao")])
+        cur.executemany("INSERT INTO order_items VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                        [("o1", 2, "p1", "s1", "2018-01-02", "8.00", "1.00"),
+                         ("o1", 3, "p4", "s1", "2018-01-02", "20.00", "0.00"),
+                         ("o3", 1, "p3", "s1", "2018-03-02", "0.00", "0.00")])
+        cur.execute("INSERT INTO order_payments VALUES (%s,%s,%s,%s,%s)",
+                    ("o1", 2, "credit_card", 2, "36.00"))
+        cur.execute("INSERT INTO order_reviews "
+                    "(review_id,order_id,review_score,review_creation_date,review_comment_message) "
+                    "VALUES (%s,%s,%s,%s,%s)", ("r2", "o1", 3, "2018-01-04", "O'Brien: good"))
+    db.commit()
+    # These changes affect environment configuration only, not DB implementations.
+    monkeypatch.setenv("PGDATABASE", db.info.dbname)
+    monkeypatch.setenv("PGHOST", db.info.host)
+    monkeypatch.setenv("PGPORT", str(db.info.port))
+    monkeypatch.setenv("PGUSER", db.info.user)
+    yield db
+
+
+def api_rows(conn, statement, args=None):
+    from psycopg2.extras import RealDictCursor
+
+    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(statement, args)
+        return [dict(row) for row in cur.fetchall()]
+
+
+def api_json(value):
+    """Normalize DB values to the documented JSON date and decimal formats."""
+    from datetime import date, datetime
+
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    if isinstance(value, list):
+        return [api_json(item) for item in value]
+    if isinstance(value, dict):
+        return {key: api_json(item) for key, item in value.items()}
+    return value
+
+
+def api_state(conn):
+    """Compare every seeded row and sequence, not only row counts."""
+    state = {}
+    for table in sorted(TABLES):
+        rows = api_rows(conn, sql.SQL("SELECT * FROM public.{}").format(sql.Identifier(table)))
+        state[table] = sorted(rows, key=repr)
+    state["sequences"] = api_rows(conn, "SELECT sequencename,last_value FROM pg_sequences "
+                                  "WHERE schemaname='public' ORDER BY sequencename")
+    return state
+
+
+@pytest.fixture
+def api_client(api_db, m4_app):
+    from fastapi.testclient import TestClient
+
+    before = api_state(api_db)
+    try:
+        with TestClient(m4_app, raise_server_exceptions=False) as client:
+            yield client
+    finally:
+        api_db.rollback()
+        assert api_state(api_db) == before, "Read API changed rows or sequences"
+
+
+class TestM4ReadAPI:
+    """Read-only HTTP contract and security checks for the actual M4 app."""
+
+    def test_health_and_openapi(self, api_client):
+        response = api_client.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
+        response = api_client.get("/openapi.json")
+        assert response.status_code == 200
+        paths = response.json()["paths"]
+        assert set(paths) == {"/health", "/products", "/products/categories", "/orders",
+                              "/orders/{order_id}", "/analytics"}
+        assert all(set(route) == {"get"} for route in paths.values())
+        assert "sort" not in {p["name"] for p in paths["/products"]["get"]["parameters"]}
+
+    @pytest.mark.parametrize("params,expected", [
+        ({}, ["p1", "p2", "p3", "p4"]),
+        ({"category": "livros"}, ["p1", "p2"]),
+        ({"category": ""}, ["p3"]),
+        ({"category": "missing"}, []),
+        ({"keyword": " BOOK "}, ["p1", "p2"]),
+        ({"keyword": "P4"}, ["p4"]),
+        ({"keyword": "%"}, []),
+        ({"min_price": "8.00", "max_price": "8.00"}, ["p1"]),
+        ({"min_price": "0", "max_price": "0"}, ["p3"]),
+        ({"category": "livros", "keyword": "books", "max_price": "10"}, ["p1"]),
+    ])
+    def test_product_filters(self, api_client, params, expected):
+        response = api_client.get("/products", params=params)
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert [p["product_id"] for p in body["products"]] == expected
+        prices = {"p1": "8.00", "p2": None, "p3": "0.00", "p4": "20.00"}
+        assert all(p["historical_min_price"] == prices[p["product_id"]] for p in body["products"])
+        assert (body["limit"], body["offset"], body["has_more"]) == (20, 0, False)
+
+    def test_categories(self, api_client, api_db):
+        response = api_client.get("/products/categories")
+        assert response.status_code == 200
+        expected = api_rows(api_db, """
+            SELECT DISTINCT p.product_category_name,
+              replace(coalesce(t.product_category_name_english,p.product_category_name,'Uncategorized'),
+                      '_',' ') AS category_label
+            FROM products p LEFT JOIN category_translation t USING(product_category_name)
+            ORDER BY category_label,product_category_name NULLS LAST
+        """)
+        assert response.json() == expected
+        assert len(expected) == 3
+
+    @pytest.mark.parametrize("limit,offset,expected,has_more", [
+        (1, 0, ["p1"], True), (2, 2, ["p3", "p4"], False),
+        (100, 0, ["p1", "p2", "p3", "p4"], False), (1, 2147483647, [], False),
+    ])
+    def test_product_pagination(self, api_client, limit, offset, expected, has_more):
+        response = api_client.get("/products", params={"limit": limit, "offset": offset})
+        assert response.status_code == 200
+        body = response.json()
+        assert [p["product_id"] for p in body["products"]] == expected
+        assert (body["limit"], body["offset"], body["has_more"]) == (limit, offset, has_more)
+
+    @pytest.mark.parametrize("path,params", [
+        ("/products", {"limit": 0}), ("/products", {"limit": 101}),
+        ("/products", {"offset": -1}), ("/products", {"offset": 2147483648}),
+        ("/products", {"limit": "abc"}), ("/products", {"min_price": "-0.01"}),
+        ("/products", {"min_price": "1.001"}), ("/products", {"min_price": "NaN"}),
+        ("/products", {"min_price": "Infinity"}),
+        ("/products", {"min_price": "10", "max_price": "9"}),
+        ("/products", {"keyword": "x" * 129}), ("/products", {"category": "x" * 129}),
+        ("/orders", {}), ("/orders", {"customer_unique_id": "   "}),
+        ("/orders", {"customer_unique_id": "x" * 129}),
+        ("/orders", {"customer_unique_id": "buyer1", "limit": 101}),
+        ("/orders", {"customer_unique_id": "buyer1", "offset": -1}),
+        ("/orders/" + "x" * 129, {}),
+        ("/analytics", {"top": 0}), ("/analytics", {"top": 26}),
+        ("/analytics", {"top": "1;DROP TABLE orders"}),
+    ])
+    def test_invalid_parameters(self, api_client, path, params):
+        response = api_client.get(path, params=params)
+        assert response.status_code == 422, response.text
+        assert "detail" in response.json()
+        assert "Traceback" not in response.text
+
+    def test_customer_order_history(self, api_client, api_db):
+        expected = api_json(api_rows(api_db, """
+            SELECT o.order_id,o.order_status,o.order_purchase_timestamp
+            FROM orders o JOIN customers c USING(customer_id)
+            WHERE c.customer_unique_id=%s ORDER BY o.order_purchase_timestamp DESC,o.order_id
+        """, ("buyer1",)))
+        assert len(expected) == 2
+        response = api_client.get("/orders", params={"customer_unique_id": " buyer1 ", "limit": 1})
+        assert response.status_code == 200
+        assert response.json() == {"orders": expected[:1], "limit": 1, "offset": 0, "has_more": True}
+        response = api_client.get("/orders", params={"customer_unique_id": "buyer1", "limit": 1, "offset": 1})
+        assert response.status_code == 200
+        assert response.json() == {"orders": expected[1:], "limit": 1, "offset": 1, "has_more": False}
+
+    def test_missing_buyer_and_order(self, api_client):
+        response = api_client.get("/orders", params={"customer_unique_id": "missing"})
+        assert response.status_code == 200
+        assert response.json() == {"orders": [], "limit": 20, "offset": 0, "has_more": False}
+        response = api_client.get("/orders/missing")
+        assert response.status_code == 404
+        assert response.json() == {"detail": "Order not found."}
+
+    @pytest.mark.parametrize("order_id", ["o1", "o2", "o3"])
+    def test_order_details(self, api_client, api_db, order_id):
+        response = api_client.get("/orders/" + order_id)
+        assert response.status_code == 200, response.text
+        body = response.json()
+        expected = api_rows(api_db, """
+            SELECT o.*,c.customer_unique_id,c.customer_city,c.customer_state
+            FROM orders o JOIN customers c USING(customer_id) WHERE order_id=%s
+        """, (order_id,))[0]
+        expected.pop("customer_id")
+        expected["items"] = api_rows(api_db, """
+            SELECT i.order_item_id,i.product_id,i.seller_id,i.shipping_limit_date,i.price,i.freight_value,
+                   coalesce(t.product_category_name_english,p.product_category_name,'Uncategorized') AS category_label
+            FROM order_items i JOIN products p USING(product_id)
+            LEFT JOIN category_translation t USING(product_category_name)
+            WHERE i.order_id=%s ORDER BY i.order_item_id
+        """, (order_id,))
+        expected["payments"] = api_rows(api_db, "SELECT payment_sequential,payment_type,payment_installments,"
+                                       "payment_value FROM order_payments WHERE order_id=%s ORDER BY payment_sequential",
+                                       (order_id,))
+        expected["reviews"] = api_rows(api_db, "SELECT review_id,review_score,review_comment_title,"
+                                      "review_comment_message,review_creation_date,review_answer_timestamp "
+                                      "FROM order_reviews WHERE order_id=%s ORDER BY review_creation_date,review_row_id",
+                                      (order_id,))
+        assert body == api_json(expected)
+        if order_id == "o1":
+            assert (len(body["items"]), len(body["payments"]), len(body["reviews"])) == (3, 2, 2)
+            assert sum(Decimal(p["payment_value"]) for p in body["payments"]) == Decimal("41.00")
+        if order_id == "o2":
+            assert body["items"] == body["payments"] == body["reviews"] == []
+
+    @pytest.mark.parametrize("top", [1, 25])
+    def test_analytics_matches_views(self, api_client, api_db, top):
+        response = api_client.get("/analytics", params={"top": top})
+        assert response.status_code == 200, response.text
+        body = response.json()
+        # Independent projections from the documented M5 view contract, not M4 query constants.
+        queries = {
+            "categories": "SELECT sales_rank,category_key,category_label,order_count,merchandise_value "
+                          "FROM v_m5_category_sales ORDER BY sales_rank,category_key NULLS LAST LIMIT %s",
+            "sellers": "SELECT sales_rank,seller_id,seller_city,seller_state,order_count,merchandise_value "
+                       "FROM v_m5_seller_sales ORDER BY sales_rank,seller_id LIMIT %s",
+            "buyers": "SELECT customer_unique_id,order_count,payment_value FROM v_m5_customer_value "
+                      "ORDER BY payment_value DESC,customer_unique_id LIMIT %s",
+            "monthly": "SELECT month_start,is_boundary_month,order_count,order_item_total,payment_value "
+                       "FROM v_m5_monthly_trends ORDER BY month_start",
+            "delivery": "SELECT metric_name,metric_unit,delivered_order_count,valid_count,missing_count,"
+                        "negative_count,excluded_count,mean_duration,on_time_count,on_time_rate_pct "
+                        "FROM v_m5_delivery_performance ORDER BY metric_name",
+            "reviews": "SELECT review_score,review_count,review_pct FROM v_m5_review_distribution ORDER BY review_score",
+            "reviews_by_delivery": "SELECT delivery_group,review_count,avg_review_score "
+                                   "FROM v_m5_reviews_by_delivery ORDER BY delivery_group",
+        }
+        expected = {name: api_rows(api_db, query, (top,) if name in {"categories", "sellers", "buyers"} else None)
+                    for name, query in queries.items()}
+        headline = api_rows(api_db, "SELECT count(*) AS order_count,"
+                            "(SELECT sum(payment_value) FROM order_payments) AS payment_value FROM orders")[0]
+        assert headline == {"order_count": 3, "payment_value": Decimal("41.00")}
+        expected["headline"] = headline
+        assert body == api_json(expected)
+
+    @pytest.mark.parametrize("payload", ["' OR '1'='1", "x'; DROP TABLE orders; --", "x' UNION SELECT NULL --"])
+    def test_injection_payloads(self, api_client, payload):
+        from urllib.parse import quote
+
+        for field in ("category", "keyword"):
+            response = api_client.get("/products", params={field: payload})
+            assert response.status_code == 200
+            assert response.json()["products"] == []
+        response = api_client.get("/orders", params={"customer_unique_id": payload})
+        assert response.status_code == 200
+        assert response.json()["orders"] == []
+        response = api_client.get("/orders/" + quote(payload, safe=""))
+        assert response.status_code == 404
+        assert response.json() == {"detail": "Order not found."}
+
+    def test_database_connection_failure(self, api_client, monkeypatch):
+        monkeypatch.setenv("PGDATABASE", "olist_m6_absent_" + uuid.uuid4().hex)
+        for path, params in [("/products", {}), ("/products/categories", {}),
+                             ("/orders", {"customer_unique_id": "buyer1"}),
+                             ("/orders/o1", {}), ("/analytics", {})]:
+            response = api_client.get(path, params=params)
+            assert response.status_code == 503
+            assert response.json() == {"detail": "The database is temporarily unavailable."}
+            assert "psycopg2" not in response.text
+
+    def test_missing_analytics_view(self, api_client, api_db):
+        # Only this test's disposable database is changed; restore before fixture checks.
+        with api_db.cursor() as cur:
+            cur.execute("ALTER VIEW v_m5_category_sales RENAME TO m6_hidden_category_sales")
+        api_db.commit()
+        try:
+            response = api_client.get("/analytics")
+            assert response.status_code == 503
+            assert response.json() == {"detail": "Set up the analytics views with db/analytics_views.sql."}
+        finally:
+            with api_db.cursor() as cur:
+                cur.execute("ALTER VIEW m6_hidden_category_sales RENAME TO v_m5_category_sales")
+            api_db.commit()
+
+    def test_read_cursor_enforces_readonly(self, api_client, api_db):
+        from backend.database import read_cursor
+
+        with read_cursor() as cur:
+            cur.execute("SHOW transaction_read_only")
+            assert cur.fetchone()["transaction_read_only"] == "on"
+            cur.execute("SHOW transaction_isolation")
+            assert cur.fetchone()["transaction_isolation"] == "repeatable read"
+        with pytest.raises(errors.ReadOnlySqlTransaction):
+            with read_cursor() as cur:
+                cur.execute("UPDATE orders SET order_status=%s WHERE order_id=%s", ("canceled", "o1"))
+        assert api_rows(api_db, "SELECT order_status FROM orders WHERE order_id='o1'") == [{"order_status": "delivered"}]
+
+    @pytest.mark.parametrize("path", ["/products", "/orders/o1", "/analytics"])
+    def test_unsupported_write_methods(self, api_client, path):
+        response = api_client.post(path, json={"payment_value": "-1"})
+        assert response.status_code == 405
+
+    @pytest.mark.parametrize("path,params", [
+        ("/products", {"keyword": "\x00"}),
+        ("/products", {"category": "\x00"}),
+        ("/orders", {"customer_unique_id": "\x00"}),
+    ])
+    def test_nul_input_rejected(self, api_client, path, params):
+        """Safety requirement: invalid PostgreSQL text must produce a client error."""
+        response = api_client.get(path, params=params)
+        assert response.status_code == 422, response.text

@@ -2,16 +2,24 @@
 
 Review date: 2026-12-04 (Asia/Shanghai). Local base revision:
 `1b4680028255b51687abe28af6b91c90a4af0fa9`, branch `member6-testing`.
-This assessment covers the local checkout; remote branches were not fetched.
+Stage 1 is protected by authorized local checkpoint `7d57803`. Stage-2 remote
+inspection confirmed main at the base revision above and M4 PR #3 still open at
+`06b58699d8c6a627eb4474d8980151877a7456f1`. Git fetch attempts failed to connect to
+github.com, including HTTP/1.1 retries. The exact M4 commit was instead downloaded
+from official GitHub codeload into an ignored independent source directory.
+No branch merge or worktree integration was performed. M3 has no PR in the checked
+repository; this does not establish the state of private/unpublished M3 work.
 
 ## Available implementation
 
 - M1: ten-table PostgreSQL schema, constraints, indexes and SQL checks.
 - M2: CSV layout dictionary, profiler, importer, verifier and import regression test.
 - M5: analytics views, queries, evaluation scripts and 14 collected test cases.
-- PENDING: M3/M4 application code. No FastAPI app, router, ASGI entry point,
-  HTTP contract or frontend is present in this checkout.
-- No local full CSV dataset or `olist_m5_bench` database is available.
+- M4: read API and frontend available in the pinned PR snapshot, not merged into
+  this branch. Actual entry point is `backend.main:app`.
+- M3: review/payment write API and write transaction contracts remain PENDING.
+- Full Olist v2 CSVs are now preserved in ignored `data/raw/`, with archive SHA-256
+  matching README. `olist_m5_bench` holds the verified full import and nine views.
 
 ## Database coverage completed
 
@@ -36,7 +44,11 @@ The M1 script and M2 regression additionally exercise missing-parent inserts.
 Negative currency cases are representable at numeric(12,2) precision. Sub-cent
 validation belongs to the importer/API contract and is not claimed here.
 
-## Environment setup and reproducible execution
+## Stage-1 database environment setup
+
+The following setup remains valid for DB tests. The current M6 manifest also
+includes the reviewed M4 backend versions and httpx for stage 2. Use the separate
+environment described below to avoid changing the existing working `.venv`.
 
 Validated versions: Python 3.12.10 and PostgreSQL 16.16. Use Python 3.12 and
 PostgreSQL 16 for reproduction; other versions have not been validated here.
@@ -59,8 +71,8 @@ export PGUSER=your_test_role
 export OLIST_M6_ADMIN_DB=postgres
 export OLIST_TEST_ADMIN_DB=postgres
 unset OLIST_TEST_PROMPT
-.venv/bin/python -m pytest tests/test_api_db.py -v -ra --junitxml=local-results/member6/db-tests.xml
-.venv/bin/python -m pytest tests/test_api_db.py tests/test_m2_import.py -v -ra --junitxml=local-results/member6/regression-tests.xml
+.venv/bin/python -m pytest tests/test_api_db.py -k 'not TestM4ReadAPI' -v -ra --junitxml=local-results/member6/db-tests.xml
+.venv/bin/python -m pytest tests/test_api_db.py tests/test_m2_import.py -k 'not TestM4ReadAPI' -v -ra --junitxml=local-results/member6/regression-tests.xml
 ```
 
 Replace `your_test_role` with your own PostgreSQL role. `/tmp` is the tested
@@ -80,8 +92,8 @@ $env:PGUSER = "your_test_role"
 $env:OLIST_M6_ADMIN_DB = "postgres"
 $env:OLIST_TEST_ADMIN_DB = "postgres"
 Remove-Item Env:OLIST_TEST_PROMPT -ErrorAction SilentlyContinue
-.\.venv\Scripts\python.exe -m pytest tests/test_api_db.py -v -ra --junitxml=local-results/member6/db-tests.xml
-.\.venv\Scripts\python.exe -m pytest tests/test_api_db.py tests/test_m2_import.py -v -ra --junitxml=local-results/member6/regression-tests.xml
+.\.venv\Scripts\python.exe -m pytest tests/test_api_db.py -k 'not TestM4ReadAPI' -v -ra --junitxml=local-results/member6/db-tests.xml
+.\.venv\Scripts\python.exe -m pytest tests/test_api_db.py tests/test_m2_import.py -k 'not TestM4ReadAPI' -v -ra --junitxml=local-results/member6/regression-tests.xml
 ```
 
 If PowerShell blocks activation, skip activation and keep using the explicit
@@ -93,9 +105,10 @@ Do not weaken system execution policy merely to run these tests.
 `requirements-m6.txt` includes the unchanged `requirements-m2.txt` and adds
 `pytest==9.2.0`. The current M6 test imports pytest and psycopg2 plus Python's
 standard library. Psycopg2 is supplied by `psycopg2-binary==2.9.10` in the M2 file;
-pandas is inherited from that required shared file. No new API packages are
-needed. Transitive dependencies are resolved by pip; they are not a complete
-cross-platform lockfile. FastAPI/httpx/requests/uvicorn are not M6 requirements.
+pandas is inherited from that required shared file. Stage 2 additionally declares
+M4's actual FastAPI 0.115.12, uvicorn 0.34.3 and pydantic >=2,<3, plus tested
+httpx 0.28.1 for TestClient. Requests is not required. Transitive dependencies are
+resolved by pip; the manifest is not a complete cross-platform lockfile.
 
 | Setting | Meaning |
 | --- | --- |
@@ -168,28 +181,144 @@ fields, in addition to all original checks and cross-database snapshot equality.
 | Pip DNS/network/SSL error | Check network/VPN and trusted certificates; report the actual error, retry with required network permission, and keep certificate verification enabled |
 
 Run the scoped commands above rather than bare `pytest`: M5's tests need their
-separate full-data database. The latest clean-environment results and independent
+separate full-data database and API tests need the M4 source. The latest results and independent
 review evidence are in [test_results.md](test_results.md) and
 [quality_review.md](quality_review.md).
 
-## HTTP coverage: PENDING
+## Stage-2 API and full-snapshot execution
 
-Do not invent route names, request fields or exact HTTP codes before integration.
-After M3/M4 provide their app and contract, use their real application with a test
-database dependency override. Check responses and database effects independently.
+### Exact source used for the recorded run
 
-| Scenario | Planned verification | Status |
-| --- | --- | --- |
-| SQL injection | Send quote, boolean, UNION and statement payloads through actual ID/filter inputs; no expanded results, schema damage or leaked DB error | PENDING |
-| Duplicate review | Confirm M3's API rule; submit same pair twice; verify agreed response and stored rows; verify other review cases against that contract | PENDING |
-| Negative payment | Submit -0.01/-1 and attempt updates where supported; agreed validation error; no added payment or changed total; test zero | PENDING |
-| Missing order | Unknown well-formed order ID for reads/writes; agreed missing-resource response; no orphan/partial rows | PENDING |
-| Product lookup | Known/missing IDs and supported filters; compare response fields/prices/category and ordering/pagination to seeded DB truth | PENDING |
-| Order lookup | Verify buyer, status, items, split payments, reviews and totals, including orders with no children | PENDING |
-| Transaction failure | Fail a later write; check all related changes roll back and connection remains usable | PENDING |
+M4 PR #3 was tested at commit
+`06b58699d8c6a627eb4474d8980151877a7456f1` from
+`xqw111111/olist-ecommerce-platform`. Official source archive:
+[pinned GitHub codeload archive](https://codeload.github.com/xqw111111/olist-ecommerce-platform/tar.gz/06b58699d8c6a627eb4474d8980151877a7456f1).
+The observed archive SHA-256 is
+`0ffca9702a2d873f4b5644e687abc74cc87ba95003040c18a2911ec9d45d0164`.
+The original downloaded archive, extracted source and source hashes are retained
+in ignored `local-results/member6/stage2/`. They are not committed backend code.
 
-Also agree concurrent duplicate-review/payment sequencing behavior with M3.
-Database parameter-binding tests do not establish that future routes bind inputs.
+On another machine, acquire that exact source into a new empty local directory,
+without modifying the M6 checkout. For macOS, these commands prepare a source
+copy only; do not repeat tests on the unfixed revision merely for another result:
+
+```sh
+M6_SOURCE_DIR=$(mktemp -d)
+curl --http1.1 --fail --location --connect-timeout 10 --max-time 120 --output "$M6_SOURCE_DIR/m4.tar.gz" 'https://codeload.github.com/xqw111111/olist-ecommerce-platform/tar.gz/06b58699d8c6a627eb4474d8980151877a7456f1'
+shasum -a 256 "$M6_SOURCE_DIR/m4.tar.gz"
+# Stop unless the digest equals the recorded value above.
+tar -xzf "$M6_SOURCE_DIR/m4.tar.gz" -C "$M6_SOURCE_DIR"
+export OLIST_M4_ROOT="$M6_SOURCE_DIR/olist-ecommerce-platform-06b58699d8c6a627eb4474d8980151877a7456f1"
+```
+
+On Windows, download the same URL with `curl.exe`, verify using
+`Get-FileHash -Algorithm SHA256`, extract into a new empty directory, and set
+`$env:OLIST_M4_ROOT` to the extracted directory containing `backend/main.py`.
+Keep certificate verification enabled. The original evidence's backend/source
+path files are local conveniences, not prerequisites for another machine.
+
+### Dependency isolation and recorded test scope
+
+M4's pins differ from the original installed FastAPI 0.165.1 and uvicorn 0.55.0.
+Do not downgrade that environment. Create another venv in a private temporary
+directory (or an appropriately ignored directory). On macOS, for example:
+
+```sh
+M6_API_ENV=$(mktemp -d)
+.venv/bin/python -m venv "$M6_API_ENV"
+"$M6_API_ENV/bin/python" -m pip install -r requirements-m6.txt
+"$M6_API_ENV/bin/python" -m pip check
+export OLIST_M4_ROOT=/absolute/path/to/the/reviewed/m4/source
+export PGHOST=/tmp PGPORT=5432 PGUSER=your_test_role
+export PGDATABASE=olist_m5_bench OLIST_TEST_ADMIN_DB=postgres
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py tests/test_m2_import.py tests/test_analytics.py -v -ra --tb=short --junitxml=local-results/member6/stage2/integrated-tests.xml
+```
+
+Windows: create a separate venv using `py -3.12 -m venv` and an unused local path;
+use its `Scripts\python.exe`. Set `$env:OLIST_M4_ROOT`, `$env:PGHOST="localhost"`,
+`$env:PGPORT`, `$env:PGUSER`, `$env:PGDATABASE="olist_m5_bench"` and
+`$env:OLIST_TEST_ADMIN_DB="postgres"` in PowerShell, then pass the same pytest
+arguments. Windows stage-2 execution has not been tested here.
+
+`OLIST_M4_ROOT` must contain the reviewed `backend/main.py`; after M4 is merged,
+it can be omitted if the backend is in this checkout. A configured invalid path
+fails setup. An unavailable, unconfigured backend explicitly skips API cases;
+such skips are not successful stage-2 validation. The executed stage-2 run had
+zero skips. Tests do not substitute database results or backend cursors.
+`monkeypatch` is used only to set/restore environment settings.
+
+Each API case owns a fresh DB with real schema/views and adversarial synthetic
+records: one buyer across two customer IDs, an unrelated buyer, missing children,
+three items/two payments/two reviews on one order, NULL category, untranslated
+category, unpriced product, zero price and multiple historical prices. Fixture
+settings point the unchanged M4 connection code at that DB. After each case,
+all table rows and sequence values are compared to the seeded baseline. One test
+temporarily renames a view in its owned DB and restores it to check missing-view
+handling. The driver readonly transaction also rejects an attempted UPDATE.
+The full `olist_m5_bench` is never an API fixture target.
+
+| M6-written API function | Cases | Goal |
+| --- | ---: | --- |
+| `test_health_and_openapi` | 1 | Liveness, six actual GET paths and absence of unsupported sort parameter |
+| `test_product_filters` | 10 | Category, literal/case-insensitive keyword, historical minimum price, NULL/unpriced/zero and combined filters |
+| `test_categories` | 1 | Compare category keys and labels to actual DB query |
+| `test_product_pagination` | 4 | Stable boundaries, offsets, has_more and documented upper bounds |
+| `test_invalid_parameters` | 21 | Actual 422 contracts for numeric, length, range, missing-ID and nonfinite inputs |
+| `test_customer_order_history` | 1 | Persistent buyer identity, independent DB expected results and pagination |
+| `test_missing_buyer_and_order` | 1 | Empty buyer history and exact order 404 |
+| `test_order_details` | 3 | All response fields and separately associated children, including empty arrays |
+| `test_analytics_matches_views` | 2 | Every analytics section matches documented M5 view projections; headline matches raw table totals |
+| `test_injection_payloads` | 3 | Each payload exercises product category/keyword, buyer and order path; no expanded results or mutations |
+| `test_database_connection_failure` | 1 | Real unavailable DB produces generic 503 across five DB-backed paths |
+| `test_missing_analytics_view` | 1 | Actual missing relation produces documented analytics 503 |
+| `test_read_cursor_enforces_readonly` | 1 | PostgreSQL readonly/repeatable-read configuration and rejected write |
+| `test_unsupported_write_methods` | 3 | POST produces 405 without mutation; does not test future M3 writes |
+| `test_nul_input_rejected` | 3 | Strict 422 safety requirement for invalid text; currently FAILS with 500 (M6-M4-001) |
+| Total | 56 | 53 passed, 3 failed in current M4 revision |
+
+M3 duplicate-review, negative-payment writes, missing-order writes, concurrency
+and write-transaction API cases remain PENDING. DB-level checks already passing
+do not validate those future handlers.
+
+### Retest gate after an M4 fix
+
+M6-M4-001 remains OPEN, owned by M4. Wait for a corrected exact commit before
+running these tests again. Acquire that new revision separately and update
+`OLIST_M4_ROOT`; preserve the original 06b5869 source and stage-2 evidence.
+Review new backend requirements before reusing or creating an isolated venv.
+Record the corrected commit and source archive checksum in the new run evidence.
+
+With `M6_API_ENV`, `OLIST_M4_ROOT`, database variables and the corrected source
+configured, use a fresh directory for each actual retest:
+
+```sh
+M6_RETEST_DIR="local-results/member6/retests/$(date +%Y%m%dT%H%M%S)"
+mkdir -p "$M6_RETEST_DIR"
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py::TestM4ReadAPI::test_nul_input_rejected -v -ra --junitxml="$M6_RETEST_DIR/nul-regression.xml" > "$M6_RETEST_DIR/nul-regression.log" 2>&1
+# Inspect the exit status and log. Keep failures as failures; do not alter assertions.
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py tests/test_m2_import.py tests/test_analytics.py -v -ra --tb=short --junitxml="$M6_RETEST_DIR/integrated-tests.xml" > "$M6_RETEST_DIR/integrated-tests.log" 2>&1
+```
+
+These are future commands, not new executed results. Windows can use
+`Get-Date -Format yyyyMMddTHHmmss`, a new directory and the isolated
+`Scripts\python.exe` with the same targets/report names. Close the defect only
+after actual corrected-revision results are reviewed.
+
+For full-data M5 regression, use the version-2 archive linked in README and check
+its SHA-256 before extraction. Preserve source files; create `olist_m5_bench`
+only if absent, use original `db/schema.sql`, run the original importer with
+`--keep-untranslated`, then the verifier and `db/analytics_views.sql`. If the DB
+already exists, inspect and verify it; never reinitialize or delete it blindly.
+
+```sh
+PGHOST=/tmp PGPORT=5432 PGUSER=your_test_role .venv/bin/python scripts/import_olist.py --database olist_m5_bench --data-dir data/raw --keep-untranslated --receipt local-results/member6/stage2/full-import.json
+PGHOST=/tmp PGPORT=5432 PGUSER=your_test_role .venv/bin/python scripts/verify_olist.py --database olist_m5_bench --data-dir data/raw
+PGHOST=/tmp PGPORT=5432 PGUSER=your_test_role PGDATABASE=olist_m5_bench .venv/bin/python -m pytest tests/test_analytics.py -v -ra --junitxml=local-results/member6/stage2/m5-tests.xml
+```
+
+The first command requires freshly created schema/tables; use the original
+schema/view SQL files through psycopg2 or psql as in README. M5 wrote these 14
+tests. M6's contribution is independent local regression, not authorship.
 
 ## Submission checks
 
@@ -197,8 +326,11 @@ Database parameter-binding tests do not establish that future routes bind inputs
   dependency imports, dependency consistency, schema initialization and M6/M2 tests.
 - DONE: M6 dependency manifest, installation instructions, five English M6 documents
   and real local XML evidence; see the dated results for each environment.
-- PENDING: run M5's 14 cases on the full snapshot with installed analytics views.
-  Do not replace their expected full-dataset counts with the synthetic fixture.
-- PENDING: application launch command, API tests, frontend integration, group video
-  and final group report/readme checks after owners deliver them.
-- User review is required before pushing or merging. No push or merge was performed.
+- DONE: M5's 14 unchanged cases passed on the independently imported full snapshot.
+- DONE: actual Uvicorn launch, OpenAPI inspection and read-only API tests; the
+  full-data HTTP smoke also matched M4's sample and M5 headline totals.
+- OPEN: M6-M4-001 malformed-input defect; see [bug_report.md](bug_report.md).
+- PENDING: M3 write integration, frontend/browser regression, final group video
+  and submission checks. No frontend/browser acceptance is claimed in this stage.
+- Authorized checkpoint was committed locally; stage-2 changes remain uncommitted.
+  User confirmation is required for further commits, pushing or merging.

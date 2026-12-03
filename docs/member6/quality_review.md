@@ -2,7 +2,74 @@
 
 Date: 2026-12-04 (Asia/Shanghai). Branch: `member6-testing`.
 Base commit: `1b4680028255b51687abe28af6b91c90a4af0fa9`.
-Scope: the local checkout and M6 delivery, not remote branches or future APIs.
+Stage-1 checkpoint: `7d57803` (authorized local commit; no push).
+
+## Stage 2: current independent verification and open defect
+
+The stage-1 record below is historical. Stage 2 independently inspected the
+remote repository and M4 PR, downloaded/verified full v2 data, and added actual
+M4 HTTP/DB tests without changing another member's implementation.
+
+| Current check | Observed evidence | Status |
+| --- | --- | --- |
+| First-stage protection | Seven source files plus local evidence backed up; authorized checkpoint 7d57803; entire original test module preserved as the prefix of the extended source | PASS |
+| Remote state | main=1b46800, PR #2 merged, PR #3 open at 06b5869 in M4 fork; no M3 PR in checked repo | Verified snapshot, not a claim about unpublished M3 code |
+| Safe acquisition | Git HTTPS fetch failed despite HTTP/1.1 retry; official codeload exact-commit archive used; no merge | PASS for isolated source acquisition; Git fetch remains unsuccessful |
+| Data provenance | README's official Kaggle v2 endpoint; ZIP SHA-256 exactly matches README; original ZIP/CSVs preserved | PASS |
+| Full import and comparison | Original schema/importer/verifier; 1,550,922 source rows, 1,550,932 stored rows, zero FK orphans and zero missing/extra in all tables | PASS |
+| M5 independent regression | All nine views exist; M5-authored 14 tests passed locally in 5.51s | PASS |
+| M4 dependency isolation | Actual M4 pins conflict with installed FastAPI/uvicorn; new venv installed from M6 and M4 manifests; pip check passed | PASS |
+| M6 actual API coverage | 15 new functions collect 56 cases; 53 pass; no DB result mocks or modified backend | PARTIAL: 3 failures remain |
+| SQL injection / readonly | Hostile strings passed through actual HTTP fields; real readonly transaction rejects write; rows and sequence values unchanged | PASS for tested read routes |
+| NUL validation | Three malformed query fields produce 500, expected 422; actual driver ValueError independently confirmed | FAIL, M6-M4-001, owner M4 |
+| Full combined run | 89 top-level items: 86 passed, 3 failed, 0 errors, 0 skipped, plus 5 M2 subtests, 13.29s | Reproduced; not green |
+| Original environment preservation run | Original M6/M2 scope: 19 passed, 56 new API cases deselected, 5 subtests passed, 1.64s | PASS |
+| Live backend | Actual Uvicorn startup and OpenAPI; six GET route shapes return 200 for smoke requests, full headline/sample children match | PASS; server stopped |
+| Data preservation | olist_test retains eight status rows only; benchmark counts/views preserved; no temporary M6/M2 DBs remain | PASS |
+| M3 writes/concurrency | Actual write routes and contracts unavailable | PENDING |
+| Frontend/browser / Windows | No independent frontend or Windows execution in this stage | PENDING |
+
+The stage-2 XML has 89 top-level testcase elements. Its suite `tests=94`
+includes five M2 subtests. The earlier 14-case M5 run and 19-case preservation
+run repeat cases within the combined scope; do not add them to 89.
+The three current failures are genuine malformed-input defects in unchanged M4
+code. They are distinct from the 16 expected mutation failures in the historical
+review below. Neither assertions nor tests were removed, weakened or xfailed.
+
+M6 wrote the original 18 DB cases and the new 56 API cases. M2 wrote its importer
+case and M5 wrote its 14 analytics cases. M6's contribution to those existing
+suites is independent local verification. M4's reported frontend/full-data
+acceptance is not counted as M6's execution.
+
+Stage-2 outcome: ready to hand off the independent test/audit report and open bug
+to the group, but NOT ready to approve M4 as fully passing. Member 4 should fix
+M6-M4-001, then M6 should rerun retained failing cases and the full suite. M3
+integration and any Git merge require subsequent work and authorization.
+No additional commit, merge or push was performed after the authorized checkpoint.
+
+See [test_results.md](test_results.md) for commands/data/results,
+[api_security_audit.md](api_security_audit.md) for exact source locations and
+[bug_report.md](bug_report.md) for the reproducible M4 defect. Raw evidence is
+under ignored `local-results/member6/stage2/`; the reports preserve the findings
+without committing CSV data, environments or noisy machine-local logs.
+
+Checkpoint preparation preserves this same recorded result: no tests were rerun
+on the unchanged M4 revision. M6-M4-001 remains OPEN, assigned to M4 and awaiting
+a corrected exact commit. The three failing cases and their 422 assertions were
+checked against the existing JUnit failure records. Retest instructions preserve
+the original logs/XML and use a new output directory for the corrected revision.
+The current eight M6 delivery files and local stage-2 evidence are backed up with
+SHA-256 checksums under ignored `local-results/member6/stage2-protection/` before
+requesting confirmation for a second local checkpoint. No virtual environment,
+raw dataset or password file is included in that checkpoint's source file list.
+
+## Stage 1: historical quality review
+
+The remaining sections record the completed first-stage review. Their PENDING
+and no-commit statements describe that earlier point in time and are superseded
+by the stage-2 status above.
+
+Scope: the stage-1 local checkout and M6 delivery, not future APIs.
 This records an independent verification pass after implementation and the
 subsequent authorized fixes. The prior fault experiments were performed before
 the metadata enhancement; they are historical evidence, not a new mutation run.
@@ -109,7 +176,7 @@ Local post-fix XML, install logs, environment inventory and DB check JSON are
 under ignored `local-results/member6/`. They are intentionally not versioned;
 this English review record preserves the stage conclusions for the handoff.
 
-## Handoff decision
+## Stage-1 handoff decision (historical)
 
 PASS for this stage's database integration and reproducibility delivery. Both
 review blockers are closed. Seven delivery files comprise the manifest, test

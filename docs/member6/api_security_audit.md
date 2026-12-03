@@ -1,15 +1,60 @@
 # Member 6 SQL and API security audit
 
-Scope: local checkout at `1b4680028255b51687abe28af6b91c90a4af0fa9`,
-reviewed 2026-12-04. Remote or future implementations are outside this audit.
+Scope: shared base `1b4680028255b51687abe28af6b91c90a4af0fa9` plus unchanged M4
+PR #3 commit `06b58699d8c6a627eb4474d8980151877a7456f1`, reviewed 2026-12-04.
+M3 and future implementations are outside the completed read-API audit.
 
-## API status: PENDING
+## Current M4 API findings
 
-No backend application, FastAPI router, HTTP handler or API dependency setup was
-found in the tracked checkout. Installing FastAPI does not supply application
-code. Therefore API SQL parameterization, response validation, error handling,
-connection lifecycle, transaction behavior and security cannot yet be approved.
-No HTTP request was sent and no endpoint was invented.
+M4 is not merged into main. Its pinned source was acquired from official GitHub
+codeload after Git HTTPS fetch failed. No M4 business code was changed. Actual
+OpenAPI and six GET routes were inspected in both TestClient and a real loopback
+Uvicorn smoke run. M6 wrote 56 API cases: 53 pass and 3 fail on malformed NUL text.
+SQL binding and tested readonly behavior pass, but validation is not fully approved.
+
+All source paths/line numbers below refer to that exact M4 revision.
+
+| Area | Source lines | Finding / severity | Result or recommendation |
+| --- | --- | --- | --- |
+| DB connections | `backend/database.py:13` | PG settings and password-file lookup; no embedded credentials | PASS; generic connection-unavailable 503 confirmed |
+| Readonly transactions | `backend/database.py:14` | PostgreSQL readonly, repeatable-read session | PASS; transaction settings and an attempted write verified on real DB |
+| Connection cleanup | `backend/database.py:13-16` | closing and transaction context | PASS in success/error tests; no retained test DB connections blocked cleanup |
+| Error mapping | `backend/database.py:17-18` | OperationalError mapped to generic 503; ValueError not handled | Medium: contributes to M6-M4-001; reject invalid request text before SQL |
+| Category/keyword predicates | `backend/products.py:68-81` | Static SQL fragments; user values appended to a separate parameter list | PASS for reviewed paths and three hostile payloads |
+| Price/pagination | `backend/products.py:58-64`, `83-107` | Decimal/range validation; values and LIMIT/OFFSET bound | PASS for tested negative/nonfinite/fractional/range and pagination cases |
+| Product SQL composition | `backend/products.py:92-107` | SQL.format inserts only repository-defined SQL fragments | PASS; no user string becomes executable SQL |
+| Buyer filter | `backend/orders.py:67-85` | Length/blank checks and bound buyer/limit/offset | Binding PASS; NUL validation FAIL, Medium |
+| Order detail | `backend/orders.py:93-105` | Bound order ID and exact not-found 404 | PASS for tested known/missing/injection IDs |
+| Child associations | `backend/orders.py:111-149` | Items, payments, reviews read separately | PASS; multi-child fixture preserved 3/2/2 rows and 41.00 payment total |
+| Analytics | `backend/analytics.py:86-142` | Static report dictionaries and bound top limit | PASS; every section compared to actual M5 views, plus raw headline totals |
+| Missing views | `backend/analytics.py:143-144` | UndefinedTable mapped to setup 503 | PASS on an isolated renamed view |
+| Sorting | `backend/products.py:102`, `backend/orders.py:82`, `backend/analytics.py:90-102` | Static ORDER BY; no dynamic sort request parameter exists | No sort allowlist needed for current app; require allowlist if one is added |
+| Invalid PostgreSQL text | `backend/products.py:52-61`, `backend/orders.py:67-73` | U+0000 passes string validation and fails in psycopg2 adaptation | FAIL, Medium; three retained 422 assertions observe 500; owner M4 |
+| Liveness | `backend/main.py:13-15` | Health reports process liveness and does not query DB | Verified behavior, not a DB-readiness guarantee |
+
+No SQL injection or unintended write was observed in the reviewed paths. This
+is a scoped local audit and test result, not a guarantee for every possible input.
+Normal and error API cases preserved seeded table rows and sequence values.
+No password, connection DSN or SQL traceback appeared in the tested error bodies.
+The observed NUL error body was generic 500, but that is still an open validation
+defect. See [bug_report.md](bug_report.md) for reproduction and owner fix guidance.
+
+Order monetary children are not joined to each other. Analytics uses M5's
+pre-aggregated views, avoiding raw many-to-many multiplication. M5's independent
+14-case full-snapshot suite also passed locally; M6 does not claim authorship.
+
+## Actual route contract
+
+| GET route | Inputs / successful response | Tested errors |
+| --- | --- | --- |
+| `/health` | status=ok; process liveness | No DB dependency |
+| `/products` | category, keyword, min_price, max_price, limit 1-100, offset 0-2147483647; products/limit/offset/has_more | 422 validation; 503 unavailable DB; NUL currently 500 |
+| `/products/categories` | list of product_category_name/category_label | 503 unavailable DB |
+| `/orders` | required customer_unique_id, limit/offset; orders page | 422 validation; 503 unavailable DB; NUL currently 500 |
+| `/orders/{order_id}` | order fields and separate items/payments/reviews arrays | 404 unknown; 422 overlength; 503 unavailable DB |
+| `/analytics` | top 1-25; headline and seven report sections | 422 top validation; 503 unavailable DB or missing view |
+
+POST on tested readonly route shapes returns 405; this does not exercise M3 writes.
 
 ## Existing SQL callers reviewed
 
@@ -43,13 +88,14 @@ than constructing SQL statements from CSV records.
 - A failing later payment write rolls back the earlier order insert in one transaction.
 - Three injection strings passed as bound order IDs produce no rows or table damage.
 
-Database checks do not prove HTTP validation, proper status codes, authentication,
-authorization, concurrency handling or safe error messages. These await the app.
+Database checks alone do not prove HTTP behavior. The separate current M4 tests
+above cover the listed HTTP cases only; authentication/authorization policy,
+concurrency and M3 write semantics are not approved by these read-only tests.
 
-## Integration review checklist: PENDING
+## Remaining integration checklist: PENDING
 
-1. Obtain actual route definitions, input models, DB connection dependency and
-   startup command from M3/M4. Review every request-to-SQL path.
+1. Obtain M3's actual write routes, input models, read/write DB configuration and
+   transaction contract. M4's read routes have been reviewed as listed above.
 2. Require values to be bound (`execute(query, params)` or the ORM equivalent).
    Placeholders cannot bind identifiers; allowlist dynamic sorting and quote identifiers.
 3. Use a disposable DB override for HTTP tests; do not target imported group data.
@@ -60,13 +106,11 @@ authorization, concurrency handling or safe error messages. These await the app.
 
 ## Review closure and evidence boundary
 
-The independent review's inaccurate one-review-per-order wording has been
-corrected above. Both post-fix M6/M2 runs passed 19 top-level items and five
-subtests, including the review pair boundary cases, without HTTP execution.
-The requirements-only environment did not contain API packages. No conclusion
-about stricter API review policy or end-to-end SQL injection protection follows
-from these passes. See [quality_review.md](quality_review.md) for review closure
-and [test_results.md](test_results.md) for observed results.
+The stage-1 inaccurate one-review-per-order wording remains corrected. The
+stage-1 DB-only runs did not validate HTTP. Stage 2 now provides real HTTP/DB
+coverage against the pinned M4 source, with a separate dependency environment.
+Stricter M3 review policy and write API injection/transaction safety remain PENDING.
+See [quality_review.md](quality_review.md) and [test_results.md](test_results.md).
 
 No SSL verification settings, credentials, existing environment dependency
 versions or business code were changed. The new M6 manifest declares the

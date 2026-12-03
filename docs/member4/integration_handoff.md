@@ -6,7 +6,7 @@ M4 的商品目录、订单查询和 Analytics 共用 FastAPI 入口 `backend.ma
 
 - M3 从本次 M4 PR 的代码开始适配写入模块。M4 PR 合并后，使用最新的 `main`。由 M3 在 `backend/main.py` 将自己的写入路由注册到现有 `app`。写入入口为 `POST /reviews` 与 `POST /orders/{order_id}/payments`，使用同一套 `PGHOST`、`PGPORT`、`PGUSER` 和 `PGDATABASE` 连接设置。
 - 写入服务使用读写连接并管理自己的事务。M4 的 `backend.database.read_cursor()` 开启只读事务。写入提交后，重新查 `GET /orders/{order_id}` 应返回新增的历史记录。失败和回滚的测试使用专用演示库，保留原始分析基准库。
-- M3 完成适配和写入验证后，在自己的 PR 中记录成功写入的样例以及失败回滚的检查结果，供 M6 复验。
+- M3 完成适配和写入验证后，在群里同步可联调的版本、成功写入的样例以及失败回滚的检查结果，供 M6 复验。
 
 ## M6 读取验收用例
 

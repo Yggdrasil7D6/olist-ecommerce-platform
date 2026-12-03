@@ -118,7 +118,7 @@ The shared implementation reviewed at `2a0b1d2` contains M1's database files. Th
 
 | Item | What to add at integration |
 | --- | --- |
-| FastAPI | M3 integrates the write routes into `backend.main:app` and verifies the write flows. |
+| FastAPI | Add the write router to the shared `backend.main:app` entry point. |
 | React/Vite | Record the integrated demo flow. |
 | Application tests | M6 supplies the API test command and result for the integrated revision. |
 | Group video | M4 supplies the accessible 5–8 minute video URL for this README and the final PDF. |

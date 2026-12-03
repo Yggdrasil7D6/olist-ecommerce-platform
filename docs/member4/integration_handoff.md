@@ -2,11 +2,11 @@
 
 M4 的商品目录、订单查询和 Analytics 共用 FastAPI 入口 `backend.main:app`。前端用 `/api/` 调用后端，由 Vite 在本地转发。启动 API 前，把 `PGDATABASE` 指向完成导入的数据库，并执行 `db/analytics_views.sql` 来启用分析页。 [启动说明](../../README.md#start-the-application)
 
-## M3 写入联调
+## 后端接入方式
 
-- M3 从本次 M4 PR 的代码开始适配写入模块。M4 PR 合并后，使用最新的 `main`。由 M3 在 `backend/main.py` 将自己的写入路由注册到现有 `app`。写入入口为 `POST /reviews` 与 `POST /orders/{order_id}/payments`，使用同一套 `PGHOST`、`PGPORT`、`PGUSER` 和 `PGDATABASE` 连接设置。
-- 写入服务使用读写连接并管理自己的事务。M4 的 `backend.database.read_cursor()` 开启只读事务。写入提交后，重新查 `GET /orders/{order_id}` 应返回新增的历史记录。失败和回滚的测试使用专用演示库，保留原始分析基准库。
-- M3 完成适配和写入验证后，在群里同步可联调的版本、成功写入的样例以及失败回滚的检查结果，供 M6 复验。
+- 应用入口是 `backend.main:app`。其他 FastAPI 路由可以在 `backend/main.py` 中通过 `app.include_router(router)` 接入。开发环境下，Vite 转发请求时会去掉 `/api` 前缀。
+- 各模块共用 `PGHOST`、`PGPORT`、`PGUSER` 和 `PGDATABASE`。M4 的 `backend.database.read_cursor()` 提供只读事务，写入模块使用自己的读写连接。
+- `GET /orders/{order_id}` 从当前数据库读取该订单的商品明细、支付和评论。支付或评论写入提交后，重新查询即可看到新增记录。
 
 ## M6 读取验收用例
 

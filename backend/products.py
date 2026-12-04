@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 from psycopg2 import sql
 from pydantic import BaseModel
 
-from .database import read_cursor
+from .database import POSTGRES_TEXT_PATTERN, read_cursor
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -50,10 +50,12 @@ def list_categories():
 @router.get("", response_model=ProductsPage)
 def list_products(
     category: Optional[str] = Query(
-        default=None, max_length=128, description="Source category key. Send an empty value for uncategorized products.",
+        default=None, max_length=128, pattern=POSTGRES_TEXT_PATTERN,
+        description="Source category key. Send an empty value for uncategorized products.",
     ),
     keyword: Optional[str] = Query(
-        default=None, max_length=128, description="Case-insensitive substring of a product ID or category.",
+        default=None, max_length=128, pattern=POSTGRES_TEXT_PATTERN,
+        description="Case-insensitive substring of a product ID or category.",
     ),
     min_price: Optional[Decimal] = Query(default=None, ge=0, max_digits=12, decimal_places=2),
     max_price: Optional[Decimal] = Query(default=None, ge=0, max_digits=12, decimal_places=2),

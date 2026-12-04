@@ -6,6 +6,10 @@ from fastapi import HTTPException
 from psycopg2.extras import RealDictCursor
 
 
+# PostgreSQL text values cannot contain U+0000.
+POSTGRES_TEXT_PATTERN = r"^[^\x00]*$"
+
+
 @contextmanager
 def read_cursor() -> Iterator[RealDictCursor]:
     try:

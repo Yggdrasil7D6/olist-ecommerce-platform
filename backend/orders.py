@@ -5,7 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
-from .database import read_cursor
+from .database import POSTGRES_TEXT_PATTERN, read_cursor
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -64,7 +64,7 @@ class OrderDetail(OrderSummary):
 
 @router.get("", response_model=OrdersPage)
 def list_orders(
-    customer_unique_id: str = Query(min_length=1, max_length=128),
+    customer_unique_id: str = Query(min_length=1, max_length=128, pattern=POSTGRES_TEXT_PATTERN),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=2_147_483_647),
 ):
@@ -90,7 +90,7 @@ def list_orders(
 
 
 @router.get("/{order_id}", response_model=OrderDetail)
-def get_order(order_id: str = Path(min_length=1, max_length=128)):
+def get_order(order_id: str = Path(min_length=1, max_length=128, pattern=POSTGRES_TEXT_PATTERN)):
     with read_cursor() as cursor:
         cursor.execute(
             """

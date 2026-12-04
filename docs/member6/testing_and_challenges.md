@@ -1,5 +1,40 @@
 # Member 6 testing and challenges
 
+## Stage 3: independent defect retest and regression (current)
+
+Both local checkpoints existed and the worktree was clean. M6 independently
+checked PR #3 and downloaded M4's exact fix b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925
+through official codeload, without merging or replacing the old snapshot.
+Only three backend files changed: a shared NUL-exclusion pattern and validators
+for category, keyword, buyer ID and order ID. Handler/model bodies and SQL stayed
+unchanged. No existing software was reinstalled; the compatible isolated venv
+passed pip check. No full dataset was downloaded or benchmark DB recreated.
+
+First ran the original three failure cases with byte-identical previous test
+code: 3 passed in 0.45s. Actual HTTP captures independently recorded 422 and
+string_pattern_mismatch for all three, plus order ID. Added exactly one new
+order-ID NUL test; all prior code/assertions remain an identical prefix.
+The complete suite then reported 90 passed, zero failures/errors/skips, plus five
+M2 subtests in 11.55s. The extra item is the new test, not an accumulated rerun.
+
+Original M2 verification before/after regression found zero missing/extra in all
+ten benchmark tables. Nine view definitions, counts and constraints were intact;
+olist_test state and DB names were unchanged; no generated test databases remained.
+New evidence is isolated in local-results/member6/stage3, leaving old logs intact.
+
+M6-M4-001 completed its lifecycle from detection/reporting through M4's fix,
+M6 independent retest, regression and closure. Status: VERIFIED / CLOSED for the
+fixed revision. M4 owns the business fix; M6 owns its test/report/verification
+contribution. Existing importer and analytics tests remain M2/M5's work.
+No new issue was observed; the old dependency deprecation warning was retained.
+No commit, push or merge was performed in stage 3.
+
+Current remaining work: obtain M3's actual write routes/contracts, test review
+and payment validation, API write rollback/concurrency, validate the eventual
+merged revision and coordinate final browser/video/submission checks. No M3 PR
+was found; this does not assert that unpublished M3 work does not exist.
+Earlier sections' waits for the M4 NUL fix are historical and now satisfied.
+
 ## Stage 2: independent full-data and M4 integration
 
 The original seven-file stage was backed up with evidence and committed locally
@@ -119,7 +154,7 @@ in [test_plan.md](test_plan.md). Exact run commands, counts and local evidence p
 are in [test_results.md](test_results.md). The limits of the SQL review are in
 [api_security_audit.md](api_security_audit.md).
 
-## Current remaining coordination
+## Stage-2 remaining coordination (historical; stage-3 status above)
 
 - M3: supply write backend code, actual API contract and transaction configuration.
   The DB enforces review/order pair uniqueness and permits

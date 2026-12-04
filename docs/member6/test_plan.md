@@ -1,5 +1,49 @@
 # Member 6 test plan
 
+## Stage 3: current verified baseline
+
+M4 fix `b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925` was independently retested.
+Original three NUL cases passed with unchanged assertions (0.45s). One new
+`test_order_id_nul_input_rejected` case asserts HTTP 422 plus the pattern-error
+location for `/orders/o1%00`. Current read-API count is 57 (original 56 + 1).
+Full regression passed 90 top-level items plus five M2 subtests in 11.55s,
+with zero failures, errors or skips. M6-M4-001 is VERIFIED / CLOSED for this SHA.
+The stage-2 OPEN/failed entries below are historical evidence, not current status.
+
+The exact fixed source was downloaded from
+[official GitHub codeload](https://codeload.github.com/xqw111111/olist-ecommerce-platform/tar.gz/b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925).
+Its observed SHA-256 is
+`01b0de32bb04eb8e82bd8aeaa1b35783d19680eadf86113b7c108a7f395461ad`.
+It is isolated under `local-results/member6/stage3/m4-source/`; old snapshots,
+logs and tests remain preserved. Backend dependencies did not change, so the
+existing isolated environment was reused without installation. The dataset and
+olist_m5_bench were reused without download or recreation.
+
+Actual commands and per-case HTTP responses are recorded in
+[test_results.md](test_results.md). To select this verified source/environment,
+use the generated stage3 path files, or set OLIST_M4_ROOT to your own independently
+verified extraction of the same SHA. Windows uses the same SHA and parameters;
+Windows execution is still not claimed as independently tested.
+
+```sh
+M6_API_ENV=$(cat local-results/member6/stage3/backend-environment-path.txt)
+export OLIST_M4_ROOT=$(cat local-results/member6/stage3/backend-source-path.txt)
+export PGHOST=/tmp PGPORT=5432 PGUSER=your_test_role PGDATABASE=olist_m5_bench OLIST_TEST_ADMIN_DB=postgres
+# For a future actual run, choose a fresh evidence directory rather than overwriting stage3.
+M6_FUTURE_RUN="local-results/member6/retests/$(date +%Y%m%dT%H%M%S)"
+mkdir -p "$M6_FUTURE_RUN"
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py tests/test_m2_import.py tests/test_analytics.py -v -ra --tb=short --junitxml="$M6_FUTURE_RUN/full-regression.xml" > "$M6_FUTURE_RUN/full-regression.log" 2>&1
+```
+
+Do not repeatedly run the unchanged verified revision without a new reason.
+M3 duplicate-review/write-payment validation, write rollback and concurrency,
+the eventual merged app, browser/frontend and final submission checks remain
+PENDING. M4's business fix is M4's contribution; M6 supplies defect detection,
+reporting, independent retesting and regression coverage. M2/M5 authored their
+existing tests, which M6 independently ran.
+
+## Stage 1/2 setup and recorded coverage (historical baseline)
+
 Review date: 2026-12-04 (Asia/Shanghai). Local base revision:
 `1b4680028255b51687abe28af6b91c90a4af0fa9`, branch `member6-testing`.
 Stage 1 is protected by authorized local checkpoint `7d57803`. Stage-2 remote

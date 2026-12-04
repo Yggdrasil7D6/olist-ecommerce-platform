@@ -624,3 +624,11 @@ class TestM4ReadAPI:
         """Safety requirement: invalid PostgreSQL text must produce a client error."""
         response = api_client.get(path, params=params)
         assert response.status_code == 422, response.text
+
+    def test_order_id_nul_input_rejected(self, api_client):
+        """Reject a NUL-bearing path ID before PostgreSQL value adaptation."""
+        response = api_client.get("/orders/o1%00")
+        assert response.status_code == 422, response.text
+        assert any(error["loc"] == ["path", "order_id"]
+                   and error["type"] == "string_pattern_mismatch"
+                   for error in response.json()["detail"])

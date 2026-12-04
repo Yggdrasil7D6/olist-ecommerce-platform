@@ -1,5 +1,40 @@
 # Member 6 SQL and API security audit
 
+## Stage 3: fix review and independent verification (current)
+
+Reviewed fix: M4 `b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925`, compared with
+`06b58699d8c6a627eb4474d8980151877a7456f1`. PR #3 remains open. No M4 code
+was modified by M6; the exact official source snapshot was tested separately.
+
+| Fixed source location | Actual change / verification |
+| --- | --- |
+| `backend/database.py:10` | Shared `POSTGRES_TEXT_PATTERN = r"^[^\x00]*$"` excludes U+0000 |
+| `backend/products.py:8` | Imports the shared validation pattern |
+| `backend/products.py:53` and `:57` | Category/keyword Query parameters add pattern validation before SQL |
+| `backend/orders.py:8` | Imports the same shared pattern |
+| `backend/orders.py:67` | Buyer Query parameter adds pattern validation |
+| `backend/orders.py:93` | Order-ID Path parameter adds the same validation |
+
+FastAPI/Pydantic reject invalid strings before route execution, returning 422
+with string_pattern_mismatch. Real HTTP captures confirmed all four fields.
+Original three tests passed; the new order-ID case also passed. M6-M4-001 is
+VERIFIED / CLOSED (historical severity Medium/P2, implementation owner M4).
+
+Only these three backend files changed. AST comparison found all function and
+response-model bodies unchanged; no SQL, binding, sorting, transaction setup or
+response business logic changed. Backend dependencies are byte-identical.
+Full regression: 90 passed, 0 failures/errors/skips, five M2 subtests passed,
+11.55s. Tested normal product/order/analytics behavior and injection/readonly
+checks passed. No new issue was observed in this scope. The pre-existing
+Starlette/AnyIO warning remains recorded, not suppressed.
+
+The fix is a validation correction, not replacement of SQL parameter binding.
+Future M3 write-route validation, authorization policy, concurrency and API write
+transactions remain PENDING. Verification applies to the pinned read API, not
+all future code. See [bug_report.md](bug_report.md) for the full defect lifecycle.
+
+## Stage 2: historical audit before correction
+
 Scope: shared base `1b4680028255b51687abe28af6b91c90a4af0fa9` plus unchanged M4
 PR #3 commit `06b58699d8c6a627eb4474d8980151877a7456f1`, reviewed 2026-12-04.
 M3 and future implementations are outside the completed read-API audit.

@@ -1,5 +1,41 @@
 # Member 6 quality review and closure record
 
+## Stage 3: current closure decision
+
+Protected checkpoints 7d57803 and ac91830 both exist. The branch was clean before
+work. M4 fix b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925 was downloaded to a fresh
+ignored exact-commit source directory; no merge or implementation edit occurred.
+
+| Gate | Independent evidence | Status |
+| --- | --- | --- |
+| Old tests preserved | Entire ac91830 test module remains an identical prefix; original three 422 assertions unchanged | PASS |
+| Fix correctness | Shared NUL exclusion on product keyword/category, buyer ID and order path ID; only three backend files changed | PASS |
+| Normal SQL/business behavior | AST function/model bodies and backend dependency file unchanged; bindings remain static/parameterized | PASS |
+| Focused retest | Original three cases: 3 passed, 0 failures/errors/skips, 0.45s | PASS |
+| Actual HTTP responses | All three original query fields plus order path ID returned 422 / string_pattern_mismatch on real app | PASS |
+| New coverage | One new order-ID NUL test; no case removed, xfailed or weakened | PASS |
+| Full regression | 90 passed, 0 failures/errors/skips, five M2 subtests passed, 11.55s | PASS |
+| Protected data | Before/after CSV verification zero differences in all ten tables; nine view definitions, DB constraints and protected state unchanged; no disposable DB leftovers | PASS |
+| Evidence preservation | New stage3 logs/XML and captured HTTP JSON; stage2 failures remain unchanged | PASS |
+| M3 write API | No new PR in the checked repository; unpublished/private work unknown | PENDING |
+
+M6-M4-001 is VERIFIED / CLOSED for the fixed SHA, following:
+Defect Detection → Bug Reporting → Developer Fix → Independent Retesting → Regression Testing → Defect Closure.
+The application fix was written by M4. M6 found/reported it, wrote tests and
+performed independent retesting. M2/M5 authored their existing test suites.
+
+Count reconciliation: original baseline 89 items + 1 new order-ID case = 90.
+The focused three-case run repeats cases in the full run and is not added again.
+JUnit suite tests=95 includes five M2 subtests; top-level testcase elements=90.
+M6 DB 18 + M6 API 57 + M2 1 + M5 14 = 90. No new defect was found in scope;
+the previously observed dependency deprecation warning remains non-failing.
+
+No package reinstall, full-data redownload, existing DB recreation, commit,
+push or merge occurred. Stage-3 results can be reviewed as a verified defect
+closure. M3 writes, eventual merged-revision integration, browser/frontend,
+Windows execution and final group submission remain outside completed scope.
+All earlier OPEN/failed decisions below are preserved historical records.
+
 Date: 2026-12-04 (Asia/Shanghai). Branch: `member6-testing`.
 Base commit: `1b4680028255b51687abe28af6b91c90a4af0fa9`.
 Stage-1 checkpoint: `7d57803` (authorized local commit; no push).

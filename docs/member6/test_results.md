@@ -3,10 +3,105 @@
 Date: 2026-12-04 (Asia/Shanghai). Base revision:
 `1b4680028255b51687abe28af6b91c90a4af0fa9`; branch `member6-testing`.
 These are M6-observed local results, distinct from other members' reports.
-Stage 2 below supersedes earlier PENDING statements. Stage-1 results remain
-preserved as history and in checkpoint commit `7d57803`.
+Stage 3 below is current. Stage-1 and stage-2 results remain preserved as history
+and in checkpoint commits `7d57803` and `ac91830`.
 
-## Stage 2: current results
+## Stage 3: independent M4 fix verification (current)
+
+Both checkpoints existed and member6-testing was clean at the start. PR #3 was
+independently checked: still open, now at exact M4 fix
+`b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925`. The official codeload archive from
+M4's fork was extracted into a new ignored stage3 directory; no branch was merged.
+Archive SHA-256: `01b0de32bb04eb8e82bd8aeaa1b35783d19680eadf86113b7c108a7f395461ad`.
+No full dataset was downloaded again, and no existing database was recreated.
+
+Only backend/database.py, backend/products.py and backend/orders.py changed
+between old and fixed snapshots. The shared pattern excludes NUL in category,
+keyword, buyer and order path IDs. Function/model bodies and SQL were identical;
+backend requirements were identical. The existing M4-compatible isolated Python
+3.12.10 environment was reused; pip check passed and nothing was installed.
+
+### Original three failures: focused retest
+
+The actual subprocess used the existing isolated Python, new source path and
+PGHOST=/tmp, PGPORT=5432, PGUSER=wyx, PGDATABASE=olist_m5_bench,
+OLIST_TEST_ADMIN_DB=postgres, OLIST_M4_ROOT pointing at the fixed snapshot.
+Equivalent shell commands using the recorded path files:
+
+```sh
+M6_API_ENV=$(cat local-results/member6/stage3/backend-environment-path.txt)
+export OLIST_M4_ROOT=$(cat local-results/member6/stage3/backend-source-path.txt)
+export PGHOST=/tmp PGPORT=5432 PGUSER=wyx PGDATABASE=olist_m5_bench OLIST_TEST_ADMIN_DB=postgres
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py::TestM4ReadAPI::test_nul_input_rejected -v -ra --junitxml=local-results/member6/stage3/original-nul-retest.xml
+```
+
+Observed: **3 passed, 1 warning in 0.45s**, 0 failures/errors/skips. This run was
+performed before extending the test file, with byte-identical stage-2 test code.
+Strict 422 assertions were preserved. Separate real-DB HTTP response capture
+recorded the following results; this capture is not another collected test suite:
+
+| Request | Actual status | Validation type / location |
+| --- | ---: | --- |
+| /products, keyword=NUL | 422 | string_pattern_mismatch / query.keyword |
+| /products, category=NUL | 422 | string_pattern_mismatch / query.category |
+| /orders, customer_unique_id=NUL | 422 | string_pattern_mismatch / query.customer_unique_id |
+| /orders/o1%00 | 422 | string_pattern_mismatch / path.order_id |
+
+The response-capture harness seeded a real disposable DB, exercised the actual
+app and verified a normal /orders/o1 request also returned 200. It used no DB mock.
+
+### Full regression with one new case
+
+Added only `test_order_id_nul_input_rejected` (one top-level case). It asserts
+422 and the path/order_id pattern error. The full prior module is preserved as
+an identical prefix, including all original database and API assertions.
+
+```sh
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py tests/test_m2_import.py tests/test_analytics.py -v -ra --tb=short --junitxml=local-results/member6/stage3/full-regression.xml
+```
+
+Observed: **90 passed, 1 warning, 5 subtests passed in 11.55s**.
+Failures: 0. Errors: 0. Skipped: 0.
+
+| Authorship / scope | Passed |
+| --- | ---: |
+| M6 original database cases | 18 |
+| M6 original read-API cases | 56 |
+| M6 new order-ID NUL case | 1 |
+| M2 existing importer case | 1 |
+| M5 existing analytics cases | 14 |
+| Total top-level | 90 |
+
+Five M2 subtests are additional subtests within its one test. JUnit `tests=95`
+includes them; there are 90 top-level testcase elements. The focused three cases
+are repeated in the full suite and are not added again. The previous 89-item
+baseline now passes; the increase to 90 is solely the new order-ID test.
+The unchanged Starlette/AnyIO deprecation warning was already present in stage 2;
+it is not a new failure or suppressed warning.
+
+Normal product searches, filters, paging, category lookup, order details,
+analytics/view agreement, injection payloads and readonly checks all passed.
+No new business/compatibility defect was observed in the tested scope.
+M4 authored the application fix; M6 authored the regression tests and performed
+independent verification. Existing importer/analytics tests remain M2/M5's work.
+
+### Data and evidence preservation
+
+Original M2 CSV verification ran before and after regression: all ten tables
+returned missing=0, extra=0. Existing olist_m5_bench retained its 1,550,932 rows
+and all nine unchanged view definitions. Pre/post DB snapshots matched counts,
+constraints, olist_test data and database names; no M6/M2 disposable DB remained.
+Only this run's disposable DBs were created/cleaned. No existing DB was deleted.
+
+New evidence under ignored `local-results/member6/stage3/` includes the exact
+source archive, fixed-source-hashes.json, fix.diff, code-review.json, environment
+check, original-nul-retest.xml/log, nul-http-responses.json, full-regression.xml/log,
+verify-before.log, verify-after.log, database-before.json and database-after.json.
+Original stage2 XML/log hashes were recorded before work and retained unchanged.
+M6-M4-001 is now VERIFIED / CLOSED for b012cc4. M3 write APIs remain PENDING;
+no M3 PR was found in the checked repository. No commit/push/merge was performed.
+
+## Stage 2: historical results before the M4 fix
 
 Remote checks confirmed main at the base SHA above, merged M5 PR #2, and open M4
 PR #3 at `06b58699d8c6a627eb4474d8980151877a7456f1` in

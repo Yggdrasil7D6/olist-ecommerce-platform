@@ -72,14 +72,54 @@ $env:OLIST_TEST_PROMPT = "1"
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_m2_import.py -v
 ~~~
 
-## Application startup and deliverables
+## Start the application
+
+Use the database created and imported above. In the repository root, point libpq at that database with the same `PGHOST`, `PGPORT` and `PGUSER` settings. Provide its password with the PostgreSQL password file or a session-local `PGPASSWORD`.
+
+```powershell
+$env:PGDATABASE = "olist_m2_full"
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal, start React from `frontend/`. Use Node.js 20.19+ or 22.12+ on a supported release line.
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [the order lookup page](http://127.0.0.1:5173). On the full Olist v2 snapshot, search for buyer `0aadc1d26d1c8b88a52c39a533ccea93`. The buyer has two orders. Order `ca0400dec2c292340c373e63b1c2c597` has four items, two payments and one review. A sampled database may require a different buyer ID.
+
+Open [the product catalog](http://127.0.0.1:5173/products) and try **bed bath table** with a price range of **50–100 BRL**. The displayed price is the lowest recorded `order_items.price` for each product, excluding freight. Products without a recorded price appear in unpriced searches and are excluded when either price bound is set.
+
+Install M5's views in the database you imported, then open the dashboard. [Analytics dashboard](http://127.0.0.1:5173/analytics)
+
+```powershell
+psql -X -W -v ON_ERROR_STOP=1 -d $env:PGDATABASE -f db/analytics_views.sql
+```
+
+The dashboard shows monthly trends, category and seller sales, buyer value, delivery performance and score distributions. Recorded payments cover all order statuses. Category and seller rankings use merchandise value before freight. [M5's view contract](docs/member5/analytics_design.md)
+
+[API docs](http://127.0.0.1:8000/docs) describe the read routes.
+
+- `GET /orders` takes `customer_unique_id` and optional `limit` and `offset`. `GET /orders/{order_id}` returns the order with separate `items`, `payments` and `reviews` arrays.
+- `GET /products` takes optional `category`, `keyword`, `min_price`, `max_price`, `limit` and `offset`. Use a source category key such as `cama_mesa_banho`, or send `category=` for uncategorized products. Keyword search matches a literal substring of the product ID or category, ignoring case. Price bounds are inclusive. `GET /products/categories` returns the keys and display labels used by the catalog.
+- `GET /analytics` returns the dashboard data from seven M5 views. Set `top` to limit each category, seller or buyer ranking independently. The default is 10, and the accepted range is 1–25.
+
+Amounts are decimal strings in BRL. The app entry point is `backend.main:app`. The read routers can be registered alongside the write routes. Vite forwards `/api/` to the local FastAPI server during development, with `OLIST_API_TARGET` available in the frontend terminal to override the target.
+
+## Remaining integration and deliverables
+
+M4 provides the interface report, a verification handoff and material for the final video. [Report section](docs/member4/report_section.md) · [Integration handoff](docs/member4/integration_handoff.md) · [Performance summary](docs/member4/performance_summary.md) · [M4 demo script](docs/member4/demo_script.md)
 
 The shared implementation reviewed at `2a0b1d2` contains M1's database files. This M2 contribution supplies the data layer. The following group-level settings depend on the application and final video.
 
 | Item | What to add at integration |
 | --- | --- |
-| FastAPI | M3/M4 supply the actual backend directory, dependency file, ASGI module and database settings. Record the tested launch command and one working endpoint here. |
-| React/Vite | M4 supplies the frontend directory, lockfile, API base URL and working development command. Record the local page URL after the end-to-end test. |
+| FastAPI | Add the write router to the shared `backend.main:app` entry point. |
+| React/Vite | Record the integrated demo flow. |
 | Application tests | M6 supplies the API test command and result for the integrated revision. |
 | Group video | M4 supplies the accessible 5–8 minute video URL for this README and the final PDF. |
 

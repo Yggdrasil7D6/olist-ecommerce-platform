@@ -1,11 +1,45 @@
-# Data preparation and quality assurance
+# Data Preparation and Quality Assurance
 
-The project uses version 2 of Olist’s Brazilian E-Commerce Public Dataset. Its nine UTF-8 files contain 1,550,922 records, including 99,441 orders placed between 4 September 2016 and 17 October 2018. A pandas profile reads identifiers as text, counts missing values and checks the source keys before import. Keeping postal prefixes as strings preserves the leading zero in 23,995 customer records. Parsing complete CSV records also preserves line breaks inside customer comments. Olist released the data under CC BY-NC-SA 4.0. [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce/versions/2) · [License](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+## Data Source and Profiling
 
-Several results influenced the database design. The 99,441 customer records correspond to 96,096 buyer identifiers. Grouping orders by the persistent buyer identifier identified 2,997 repeat buyers. The order-item pair was unique throughout the source. Among 99,224 review records, 789 review identifiers appeared on multiple orders. Every review-and-order pair was unique. Deleting records solely because their review identifier recurred would have discarded 814 valid associations. The geographic file contributed 1,000,163 observations across 19,015 postal prefixes. It was loaded in full, including repeated observations. A geographic analysis can aggregate these observations by prefix before joining customer addresses.
+The project uses version 2 of Olist’s Brazilian E-Commerce Public Dataset. The nine UTF-8 CSV files contain 1,550,922 records, including 99,441 orders placed from 4 September 2016 to 17 October 2018. Olist published the data under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See the [Olist dataset, version 2](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce/versions/2).
 
-The importer stages one file at a time in PostgreSQL. It loads parent records before their dependants and commits only after row-count reconciliation and eight foreign-key checks. Thirteen products referenced two categories absent from the translation file. The reviewed import retained the Portuguese names and inserted two reference rows with empty English labels represented by SQL NULL. Another 610 products lacked a source category and retained NULL. Nine zero-valued payments were preserved. The quality report also identifies 1,359 orders with a carrier handoff recorded before approval. Delivery-time analyses can exclude these intervals explicitly and report how many observations remain.
+Before import, pandas was used to check file headers, row counts, missing values, keys and timestamp formats. Postal prefixes were kept as text to preserve leading zeros in 23,995 customer records. The CSV parser preserved comments containing embedded line breaks. The field mappings are listed in the [data dictionary](data_dictionary.csv).
 
-Validation compared the original fields with their stored values in both directions, including duplicate frequencies. The full import produced zero missing or extra records after the documented lookup additions. A separate integration test introduced invalid records late in the load, verified rollback and then retried successfully on the same empty tables. The source files, import options and validation commands are documented for independent reproduction. [Quality report](quality_report.md) · [Validation results](validation.md)
+## Data Quality Findings
 
-**Contribution statement for group review.** Member 2 profiled the nine source files, documented the field mappings and data-quality findings, implemented the sample and full-load workflows, and verified the PostgreSQL import and its reproducibility.
+Table 1 summarizes the checks that affected the schema or import. Per-file counts and missing-value rates are available in the [data quality report](quality_report.md).
+
+**Table 1. Key data-quality checks and handling**
+
+| Check | Source finding | Treatment |
+| --- | --- | --- |
+| Buyer identity | 99,441 customer records represent 96,096 buyers. Of these, 2,997 placed repeat orders. | Join orders by `customer_id`. Group repeat purchases by `customer_unique_id`. |
+| Order-item keys | The order and item number pair was unique across all 112,650 item rows. | Use (`order_id`, `order_item_id`) as the composite key. |
+| Review keys | 789 review IDs appear on multiple orders. Deduplicating by review ID would discard 814 valid associations. | Preserve all 99,224 review–order pairs and enforce uniqueness on (`review_id`, `order_id`). |
+| Product categories | 13 products use two categories with no English translation. Another 610 have no source category. | Keep the two Portuguese keys with `NULL` English labels. Leave absent categories as `NULL`. |
+| Geolocation | 1,000,163 coordinate observations cover 19,015 postal prefixes. | Load all observations. Aggregate by postal prefix before joining address-level summaries. |
+| Payments and dates | Nine payments were zero. In 1,359 orders, carrier handoff was recorded before approval. | Retain the source values and flag reversed intervals for delivery-time analysis. |
+
+## PostgreSQL Import
+
+The importer stages the CSVs in PostgreSQL and loads parent records before their dependent records. For example, customers are loaded before orders, and orders before items, payments and reviews. All inserts run in one transaction. The importer reconciles row counts and checks eight foreign keys before committing. A failure rolls back the load.
+
+The full run stored 1,550,932 rows. The total includes 1,550,922 source records, two added category reference rows and eight order statuses seeded by the schema. The table counts and foreign-key results are recorded in the [full import receipt](import_receipt.json).
+
+## Validation and Reproducibility
+
+We ran the imports in separate UTF-8 databases on PostgreSQL 16.16. The verifier compared the typed source records with the stored values using `EXCEPT ALL` in both directions. This checks field values as well as the number of copies of repeated rows. Table 2 shows that all ten tables matched the expected records in every run.
+
+**Table 2. Import and verification results**
+
+| Import run | Source CSV records | Orders | Unmatched FK rows | Missing / extra rows |
+| --- | ---: | ---: | ---: | ---: |
+| 10,000-record pilot | 10,000 | 1,381 | 0 | 0 / 0 |
+| 10,000-order sample | 707,832 | 10,000 | 0 | 0 / 0 |
+| Full dataset | 1,550,922 | 99,441 | 0 | 0 / 0 |
+| Full rerun from a clean copy | 1,550,922 | 99,441 | 0 | 0 / 0 |
+
+In a separate test, a missing required city in the last CSV caused earlier inserts to roll back. After the file was corrected, the import succeeded on the same empty tables. A further attempt against the populated database was rejected and the stored records were preserved. See the [validation results](validation.md) for the test inputs and reproduction commands.
+
+**Contribution statement.** Member 2 profiled the source files, documented field mappings and data-quality findings, implemented the sample and full import workflows, and verified the PostgreSQL load and its reproducibility.

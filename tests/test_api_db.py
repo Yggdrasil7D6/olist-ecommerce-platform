@@ -403,6 +403,12 @@ class TestM4ReadAPI:
         response = api_client.get("/openapi.json")
         assert response.status_code == 200
         paths = response.json()["paths"]
+        # The integrated contract adds two POST routes; preserve all read-route checks.
+        write_paths = {"/reviews", "/orders/{order_id}/payments"}
+        assert set(paths) == {"/health", "/products", "/products/categories", "/orders",
+                              "/orders/{order_id}", "/analytics"} | write_paths
+        assert all(set(paths[path]) == {"post"} for path in write_paths)
+        paths = {path: methods for path, methods in paths.items() if path not in write_paths}
         assert set(paths) == {"/health", "/products", "/products/categories", "/orders",
                               "/orders/{order_id}", "/analytics"}
         assert all(set(route) == {"get"} for route in paths.values())

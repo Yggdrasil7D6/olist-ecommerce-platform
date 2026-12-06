@@ -1,6 +1,68 @@
 # Member 6 testing and challenges
 
-## Stage 3: independent defect retest and regression (current)
+## Stage 4: recovery and functional acceptance (2026-12-06)
+
+The continuation recovered the existing files, scripts and outputs rather than
+starting again. At that point only tests/test_api_db.py was tracked-modified and
+tests/test_write_acceptance.py was newly authored; helper scripts were outside
+tracked source. Checkpoints 7d57803/ac91830/f574a96 and source/evidence backups
+were intact. Exact M3 source remained 0aa7dd8b5eec206633ca5c1d23341ba1374a5559.
+No local handoff ZIP/Markdown was supplied. No merge or external message occurred.
+
+M3's 32 existing cases had already passed independently in 0.80s. Their real DB
+fixtures were reviewed before execution. This is M6 verification of M3-authored
+tests, separate from M3's own reported 47-test run and submitted JUnit.
+
+The first joint run had finished with 139 passes and one M6 observer failure.
+The user then limited continuation to normal functionality. Five SQL payload
+tests were excluded from subsequent runs; no attempt to evade that restriction
+was made. Their current-scope status is PENDING. No assertion was weakened to
+change a red result into green.
+
+The lock test's observer was retaining PostgreSQL's statistics snapshot. It first
+missed the new API backend while polling, then after one correction it still
+cached the final connection count. M6 added pg_stat_clear_snapshot before both
+observation points. The unchanged requirements for a genuine wait, a fresh
+payment sequence and closed request connections then passed. These are test
+instrumentation fixes, not claimed M3 business fixes; both failed records remain.
+
+The final selected run passed 135 top-level cases plus five M2 subtests in
+17.72s: zero failures/errors/skips and five explicit deselections. It includes
+17 new M6 functional cases, all 32 M3 cases, 17 selected old DB cases, 54 selected
+old read cases, one M2 case and 14 M5 cases. Counts are not summed across reruns.
+
+Checkpoint preparation reconciled the apparent 4-versus-5 exclusion difference:
+the original 75 M6 cases exclude four (one DB, three read API); the new file adds
+18 available cases and excludes its one payload case, leaving 17 functional cases.
+Full collection=140, selected=135, excluded=5. JUnit's separate five M2 subtests
+are not part of the excluded set. No number needed changing, and the explicit
+file/function explanation was added to the results report without any rerun.
+
+| Functional work | Observed result |
+| --- | --- |
+| Read/write OpenAPI integration | Exact two POST routes plus all old GET checks pass |
+| Reviews | Real 201 commits, 409 duplicate pair, legal pair variations and strict score constraints pass |
+| Payments | Real 201 commits, zero/negative/precision handling and server-generated sequences pass; identical normal requests append |
+| Transaction failure | Real deferred COMMIT failure returns 500, leaves no row, and successful retry recovers |
+| Concurrency | Review winner, independent payment sequences, mixed normal requests and external lock wait pass |
+| Full-copy E2E | Detail and buyer/month/review analytics reflect committed additions; sales/status/order count preserved |
+| Data preservation | Owned copy removed, no disposable leftovers; original DB snapshots and all CSV comparisons unchanged |
+
+M6's acceptance module is separate from M3's module and does not mock DB behavior.
+Environment patches configure the real app. The full-copy fixture never writes
+to olist_m5_bench. The recorded payment is simulated data, not a financial transfer.
+Normal integration passed on the pinned unmerged source, with no new product
+defect observed. M6-M4-001's existing closure was reconfirmed.
+
+Remaining work: scoped-out security acceptance; final merged-commit regression;
+frontend/browser, final report/video and submission checks. M3 write functionality
+is now tested within the selected scope; earlier sections' M3 waits are history.
+The existing environment and dataset were reused. No software installation,
+full-data download, existing DB deletion, commit, push or branch merge occurred.
+
+## Earlier stage records (historical)
+
+## Stage 3: independent defect retest and regression (historical)
 
 Both local checkpoints existed and the worktree was clean. M6 independently
 checked PR #3 and downloaded M4's exact fix b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925

@@ -1,6 +1,115 @@
 # Member 6 test plan
 
-## Stage 3: current verified baseline
+## Stage 4: current functional acceptance scope (2026-12-06)
+
+Pinned integrated source: M3 branch m3-write-transactions at
+`0aa7dd8b5eec206633ca5c1d23341ba1374a5559`, independently resolved from GitHub.
+Source: [official exact-commit archive](https://codeload.github.com/Yggdrasil7D6/olist-ecommerce-platform/tar.gz/0aa7dd8b5eec206633ca5c1d23341ba1374a5559).
+Observed archive SHA-256:
+`3eb84474e3cae7291017f01f3521c803795e92acd920a6a699881cb0a61d479b`.
+The source is under ignored local-results/member6/stage4/m3-source and is not a
+branch merge. Checkpoints 7d57803, ac91830 and f574a96 remain preserved.
+No M3-Submission.zip or M6-Handoff.md was supplied for comparison.
+
+The user narrowed this stage to conventional software functionality, database
+constraints, commits/rollbacks and concurrency. Do not execute the security
+payload tests excluded below. Broader security acceptance is PENDING under that
+scope restriction; no attempt to circumvent a restriction is authorized.
+Historical results predating the scope change are retained, not relabeled as the
+current functional run. Only the selected functional cases support this decision.
+
+### Source, fixture and environment review
+
+- backend/main.py includes both the read routers and writes_router.
+- M4 products.py, orders.py, analytics.py and runtime requirements match b012cc4;
+  the shared NUL pattern remains present. The four previous NUL regression cases
+  pass in the functional suite, preserving M6-M4-001 closure.
+- M1/M2/M5 executable files, schema/views and existing M2/M5 tests are unchanged.
+  Only docs/member2/report_section.md differs in prose; it was not modified by M6.
+- M3's module fixture creates an olist_m3_test_UUID database, installs original
+  schema/views, truncates only its own payment/review tables per case, closes its
+  connection and drops only that generated database. OLIST_TEST_ADMIN_DB is required.
+- The existing M4-compatible venv satisfies M3's runtime/test requirements;
+  pip check passed. No dependency installation or requirements-m6 change was needed.
+
+### File organization and exact API contract
+
+Keep all 75 original M6 cases in tests/test_api_db.py. Its six GET route-name and
+GET-only assertions remain intact; the OpenAPI test additionally requires exactly
+two POST paths: /reviews and /orders/{order_id}/payments. The full set of eight
+paths and both POST-only method sets are asserted. This is contract expansion,
+not a deletion or weakening of the original read checks.
+
+M3's unchanged tests/test_write_transactions.py is run from its pinned snapshot.
+M6's separate tests/test_write_acceptance.py adds independent acceptance coverage:
+
+| M6-added functional area | Collected functional cases | Purpose |
+| --- | ---: | --- |
+| Strict JSON types / remaining validation fields | 13 | Reject Boolean/string/float scores or installments, NUL text/path values, timezone-aware answer time and missing amount without changing seeded rows |
+| Repeated normal payments / optional review text | 1 | Identical valid payments append with different server sequences; empty optional strings and null answer time round-trip |
+| Real order-lock wait | 1 | Observe actual blocking, release a preceding writer's commit, require fresh maximum + 1 and closed request connection |
+| Mixed normal concurrent requests | 1 | Four payments and four duplicate-review submissions remain consistent and update reads/analytics correctly |
+| Full-snapshot copy E2E | 1 | Commit normal review/payment on an owned full-data copy; verify detail, buyer/month/review aggregates and unaffected sales/status; reject invalid requests without residual business changes |
+| Total new functional cases | 17 | All selected cases passed |
+
+One previously authored new security-payload case remains in source but is not
+executed in the functional run. M3 already covers duplicate-pair boundaries,
+negative/zero/maximum amounts, exact decimal JSON tokens, missing orders, deferred
+commit failure/recovery, separate concurrent review and payment requests. Those
+32 tests remain M3's work; M6's contribution is independent execution.
+
+### Functional run configuration
+
+Use the existing isolated interpreter recorded under stage3, without changing the
+working .venv. OLIST_M4_ROOT and PYTHONPATH must point to the same integrated source
+so M3 and M6 import the identical backend.main:app. Example equivalent command:
+
+```sh
+M6_API_ENV=$(cat local-results/member6/stage3/backend-environment-path.txt)
+M3_SOURCE=$(cat local-results/member6/stage4/source-path.txt)
+export OLIST_M4_ROOT="$M3_SOURCE" PYTHONPATH="$M3_SOURCE"
+export PGHOST=/tmp PGPORT=5432 PGUSER=your_test_role PGDATABASE=olist_m5_bench OLIST_TEST_ADMIN_DB=postgres
+M6_RUN_DIR="local-results/member6/retests/$(date +%Y%m%dT%H%M%S)"
+mkdir -p "$M6_RUN_DIR"
+export OLIST_M6_EVIDENCE_DIR="$M6_RUN_DIR"
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py "$M3_SOURCE/tests/test_write_transactions.py" tests/test_m2_import.py tests/test_analytics.py tests/test_write_acceptance.py -k 'not test_parameterized_sql_treats_payload_as_data and not test_injection_payloads and not test_sql_payloads_are_saved_as_literal_values' -v -ra --tb=short --junitxml="$M6_RUN_DIR/functional-regression.xml" > "$M6_RUN_DIR/functional-regression.log" 2>&1
+```
+
+This selection excludes 1 DB binding test, 3 read-API payload cases and 1 new
+write-payload case: 5 deselected, not skips or passes. Original expected base 122
+minus 4 excluded existing cases gives 118, plus 17 new functional cases = 135.
+The actual latest run passed 135 plus five M2 subtests in 17.72s, with zero
+failures/errors/skips. The 32-case M3-only run and focused debug runs overlap
+this scope and must not be accumulated as extra independent tests.
+
+The exact excluded groups are tests/test_api_db.py::test_parameterized_sql_treats_payload_as_data
+(1 original DB case), tests/test_api_db.py::TestM4ReadAPI::test_injection_payloads
+(3 original parameterized read cases), and
+tests/test_write_acceptance.py::test_sql_payloads_are_saved_as_literal_values
+(1 newly authored stage-4 case). The fifth exclusion is not missing from the old
+75-case count: it comes from the new file. Full source collection is 122+18=140;
+selected scope is 140-5=135. The results report preserves the per-file audit table.
+
+### Data isolation and remaining scope
+
+The small M6 fixtures are fresh UUID databases. The full E2E fixture creates
+olist_m6_full_UUID using CREATE DATABASE ... TEMPLATE olist_m5_bench, then closes
+its connections and drops only the database whose creation succeeded. No force
+drop or prefix-wide cleanup exists. The source must be available without active
+clients for template cloning; do not disconnect others or overwrite an existing DB.
+The full source snapshot is never a write target. Full-copy evidence, including
+before/after HTTP results, is saved under OLIST_M6_EVIDENCE_DIR when configured.
+The original CSV comparison and protected database snapshot checks passed before
+and after execution; all nine views remain present and unchanged.
+
+Current functional acceptance passes for this exact unmerged source. Broader
+security tests remain PENDING/out of scope. Final merged-commit regression,
+frontend/browser acceptance, group video/report and final submission checks
+remain to be coordinated. No commit, push or merge is authorized by this plan.
+
+## Earlier stages (historical records)
+
+## Stage 3: verified baseline (historical)
 
 M4 fix `b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925` was independently retested.
 Original three NUL cases passed with unchanged assertions (0.45s). One new

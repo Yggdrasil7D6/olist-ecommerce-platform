@@ -1,6 +1,68 @@
 # Member 6 quality review and closure record
 
-## Stage 3: current closure decision
+## Stage 4: current functional acceptance decision (2026-12-06)
+
+Actual source: M3 `0aa7dd8b5eec206633ca5c1d23341ba1374a5559`, tested as an
+independent official GitHub archive, not merged into member6-testing. All three
+checkpoints and earlier evidence were protected before work. M4's corrected read
+modules, schema, import/analytics code and existing tests match the verified
+baseline; only M2 report prose differs. Runtime/test requirements are compatible
+with the existing isolated environment; no packages/data were reinstalled.
+
+The user narrowed the continuation to ordinary software functionality. No further
+excluded security tests were run or renamed to bypass that scope. Current safety
+payload coverage is PENDING/out of scope even though older pre-change results
+remain in historical evidence. This decision approves only the selected functions.
+
+| Gate | Actual independent evidence | Decision |
+| --- | --- | --- |
+| M3 fixture isolation | Random owned module DB; TRUNCATE confined to it; connection closed before generated DB cleanup | PASS |
+| M3 authored tests | 32 passed locally in 0.80s, 0 failures/errors/skips; member-reported 47 is not substituted | PASS |
+| Original M6 tests retained | All 75 original cases remain; AST check retains every prior assertion expression | PASS |
+| OpenAPI adaptation | Six exact GET paths and GET-only checks retained; exact two POST-only paths and complete eight-path set added | PASS |
+| New M6 functional acceptance | 17 selected cases for strict types, repeat payments, optional fields, lock visibility, mixed writers and full-copy E2E | PASS |
+| Lock observer correction | Refresh pg_stat_activity snapshot before each observation; all actual-lock, fresh-sequence and closure assertions retained | PASS after M6 harness fix |
+| Current functional regression | 135 passed, 5 deselected, 5 M2 subtests passed, 17.72s, 0 failures/errors/skips | PASS |
+| Commit failure / rollback | M3 deferred real constraint triggers fail at COMMIT, return 500, leave no row, then successful retry commits | PASS |
+| Concurrency | M3 duplicate-review winner/payment sequence cases; M6 mixed normal writers and external order-lock wait | PASS |
+| Complete-data E2E | Owned full snapshot copy, real 201 responses, detail and buyer/month/review analytics deltas; source sales/status unchanged | PASS |
+| Protected original data | Zero CSV differences; nine view definitions and protected DB states unchanged; no owned temporary leftovers | PASS |
+| M6-M4-001 regression | Original read-side NUL 422 assertions pass on integrated source | VERIFIED / CLOSED remains valid |
+| Five excluded payload tests / broader security acceptance | Excluded explicitly at the user's scope change; not counted as passes or pytest skips | PENDING |
+| Final merged version, browser/frontend and final submission | Not independently completed in this scope | PENDING |
+
+Count reconciliation: original 122-case combined base - 4 excluded old cases +
+17 newly selected functional cases = 135. New source contains 18 collected M6
+acceptance cases, one excluded. Current JUnit tests=140 includes five M2 subtests;
+there are 135 top-level testcase elements. Excluded count=5 is unrelated to those
+five subtests. Do not add historical/focused/M3-only runs together.
+
+Pre-checkpoint count/quality audit used existing artifacts only: 140 collected,
+135 executed/passed and 5 excluded. Four exclusions are old M6 cases (one DB and
+three read-API parameters); the fifth is the new write-acceptance payload case.
+The exact file/function table is in test_results.md. No statistical error was
+found; the documents were clarified without changing any test or rerunning it.
+The code preserves all old assertion expressions, exact six-GET/two-POST checks,
+real PostgreSQL fixtures and the strict lock/rollback assertions. Saved pre/post
+DB records match and contain no owned temporary leftovers; the full-copy fixture
+closes clients/connections before dropping only its successfully created UUID DB.
+Current reports do not approve security or browser/final-merged-version coverage.
+
+Historical first joint run had 139 passes/1 M6 observer failure in 28.10s. The
+first focused observer correction still failed on a cached final connection
+count (0.37s); after refreshing both observations it passed (0.28s). These records
+remain preserved. The test issue was not attributed to M3 or hidden by weakening
+assertions. No new business-function defect was found in the selected scope.
+
+M3 implemented write features; M4 implemented the read API and NUL fix. M2/M3/M5
+authored their existing suites. M6's contribution is independent execution, test
+review, additional functional acceptance, observability correction and reporting.
+Current handoff is functionally acceptable for the pinned branch; this is neither
+final merged-app approval nor an absolute security claim. No commit/push/merge.
+
+## Earlier stage records (historical)
+
+## Stage 3: closure decision (historical)
 
 Protected checkpoints 7d57803 and ac91830 both exist. The branch was clean before
 work. M4 fix b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925 was downloaded to a fresh

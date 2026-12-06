@@ -1,12 +1,161 @@
 # Member 6 observed test results
 
+## Stage 4: current functional regression (2026-12-06)
+
+Actual tested source: `0aa7dd8b5eec206633ca5c1d23341ba1374a5559` from
+m3-write-transactions, independently resolved and downloaded as an isolated exact
+GitHub snapshot. M3's reported 47 passes and bundled d5-pytest.xml are historical
+member-provided evidence, not M6's local result. All results below came from
+local PostgreSQL 16.16 / Python 3.12.10 using the existing compatible isolated venv.
+
+### Independent M3 run before the interruption
+
+The fixture was inspected before execution: only newly created UUID DBs are
+written, truncated and dropped. Configured PGHOST=/tmp, PGPORT=5432, PGUSER=wyx,
+PGDATABASE=olist_m5_bench, OLIST_TEST_ADMIN_DB=postgres, PYTHONPATH and OLIST_M4_ROOT
+pointing to the pinned integrated source.
+
+```sh
+"$M6_API_ENV/bin/python" -m pytest "$M3_SOURCE/tests/test_write_transactions.py" -v -ra --tb=short --junitxml=local-results/member6/stage4/m3-independent.xml
+```
+
+Actual result: **32 passed, 1 warning in 0.80s**, zero failures/errors/skips.
+These tests were written by M3 and independently executed by M6. They validated
+201 commits, 409 review pairs and legal pair boundaries, 404 orders, 422 data
+constraints, precision/zero/sequence bounds, deferred COMMIT failure with rollback
+and recovery, DB-unavailable 503, one winner in concurrent reviews and unique
+sequences in concurrent payments.
+
+### Interruption recovery and M6 test-harness correction
+
+At recovery the tracked checkout contained one modified test module and one new
+test module; auxiliary runner/evidence files were outside tracked source. The
+three checkpoints were intact. Work was resumed, not restarted.
+
+The pre-scope-change 140-item run had already completed: **139 passed, 1 failed,
+five M2 subtests passed in 28.10s**, zero errors/skips. The failure was the new
+M6 lock observer not seeing the API backend in pg_stat_activity. This result
+is preserved in joint-regression.xml/log, not erased or used as the final result.
+
+The observer connection remained in one transaction, so its PostgreSQL activity
+snapshot was cached. Adding pg_stat_clear_snapshot() before each poll let the
+test observe the real lock wait, but a first focused retest still saw stale
+connection data at its final check: **1 failed in 0.37s**. That record is retained
+in lock-observer-retest.xml/log. Refreshing the statistics snapshot before that
+final check too resolved it: **1 passed in 0.28s**, saved separately as
+lock-observer-final.xml/log. The actual blocking, unfinished request, fresh
+sequence 10 after the preceding writer commits sequence 9, and zero remaining
+request connections are still required. No assertion was deleted or relaxed.
+No M3 business-code defect was established by these observation failures.
+
+### Latest scoped functional joint run
+
+The user then restricted further execution to ordinary functionality. The old
+SQL payload tests were not renamed or rerun to evade that restriction. Five
+cases were explicitly deselected; their current-scope status is PENDING, not pass.
+Actual executable and environment are recorded in
+local-results/member6/stage4/functional-regression-command.json. Its pytest
+arguments were equivalent to:
+
+```sh
+"$M6_API_ENV/bin/python" -m pytest tests/test_api_db.py "$M3_SOURCE/tests/test_write_transactions.py" tests/test_m2_import.py tests/test_analytics.py tests/test_write_acceptance.py -k 'not test_parameterized_sql_treats_payload_as_data and not test_injection_payloads and not test_sql_payloads_are_saved_as_literal_values' -v -ra --tb=short --junitxml=local-results/member6/stage4/functional/functional-regression.xml
+```
+
+The process supplied PGHOST=/tmp, PGPORT=5432, PGUSER=wyx,
+PGDATABASE=olist_m5_bench, OLIST_TEST_ADMIN_DB=postgres, source-path settings and
+OLIST_M6_EVIDENCE_DIR for saved full-copy HTTP evidence. No packages were installed.
+
+Observed: **135 passed, 5 deselected, 1 warning, 5 subtests passed in 17.72s**.
+Failures: **0**. Errors: **0**. Skipped: **0**.
+
+| Authorship / scope | Collected in full source | Passed in functional run | Deselected |
+| --- | ---: | ---: | ---: |
+| M6 original database cases | 18 | 17 | 1 |
+| M6 original read-API cases | 57 | 54 | 3 |
+| M3 existing write cases | 32 | 32 | 0 |
+| M2 existing importer case | 1 | 1 | 0 |
+| M5 existing analytics cases | 14 | 14 | 0 |
+| New M6 acceptance cases | 18 | 17 | 1 |
+| Total | 140 | 135 | 5 |
+
+The expected base of 122 applies to the original complete scope. The latest
+functional scope is 122 - 4 excluded existing cases + 17 new selected cases = 135.
+JUnit tests=140 includes five M2 subtests; the XML has 135 top-level testcase
+elements. The five deselections are separate from the XML subtest count. Do not
+add the earlier 32-case run, debug cases or historical runs to the latest count.
+The same pre-existing Starlette/AnyIO deprecation warning remains non-failing.
+
+### Checkpoint count reconciliation (existing evidence only)
+
+The saved collection log says `140 items / 5 deselected / 135 selected`. Comparing
+the earlier 140-item JUnit case-name set with the latest 135-item case-name set,
+and checking the recorded -k expression against the source, identifies exactly:
+
+| File | Excluded function | Top-level cases | Provenance / current status |
+| --- | --- | ---: | --- |
+| tests/test_api_db.py | test_parameterized_sql_treats_payload_as_data | 1 | Original DB case; PENDING in selected scope |
+| tests/test_api_db.py | TestM4ReadAPI.test_injection_payloads | 3 | Three distinct parameterized original read-API cases; PENDING |
+| tests/test_write_acceptance.py | test_sql_payloads_are_saved_as_literal_values | 1 | Newly authored stage-4 case; PENDING |
+| Total | Three function groups | 5 | Not executed in the final functional run |
+
+Thus the old M6 module changed from 75 available cases to 71 selected cases
+(18 - 1 DB, 57 - 3 read API). The fifth exclusion belongs to the new module,
+which has 18 available cases and 17 selected cases. No test-count correction was
+needed: the audit adds the previously implicit per-file explanation.
+
+The total collection count of 140 and JUnit suite attribute tests=140 happen to
+be numerically equal for different reasons: collection=135 executed+5 excluded;
+JUnit=135 top-level cases+5 M2 subtests. Neither means 140 top-level passes.
+The checkpoint audit used only AST/source, saved command/log/XML and protected
+database records. It did not invoke pytest, collect again or open a DB connection.
+Machine-readable audit: local-results/member6/stage4/checkpoint-count-audit.json.
+
+All selected ordinary input constraints, normal/duplicate reviews, normal/
+negative/zero payments, exact precision, sequence assignment, missing orders,
+commit rollback/recovery and concurrent consistency passed. The four previous
+read-side NUL checks passed; M6-M4-001 remains verified/closed on this integrated
+source. The OpenAPI test passed its six original GET assertions plus exact checks
+for the two new POST routes. All old assertion expressions were retained.
+
+### Full-data copy and protection results
+
+M6's E2E case used a new UUID full-copy database, not the original benchmark DB.
+Selected order: 03caa2c082116e1d31e67e9ae3700499. One legitimate four-star review
+and one 12.34 simulated payment returned 201. The payment received sequence 2.
+The detail lists and raw buyer view confirmed the committed rows. Before/after
+analytics headline: 99,441 orders unchanged; recorded payment 16008872.12 →
+16008884.46. The selected buyer/month increased by exactly 12.34; score-4 count
+increased by one. Item/category/seller sales, delivery metrics, order status and
+unrelated buyer results remained unchanged. Duplicate review returned 409,
+negative payment 422 and nonexistent order 404; detail/analytics stayed unchanged.
+
+The copy was cleaned by its fixture. Protected snapshots before/after matched
+database names, table counts, constraints, olist_test data and all nine view
+definitions. No M2/M3/M6 temporary databases remained. Original M2 verification
+after the functional run reported missing=0 and extra=0 for every table.
+No existing database or source CSV was changed, removed or recreated.
+
+Current evidence: stage4/m3-independent.xml/log, historical joint-regression.xml/log,
+both lock observer records, functional-regression.log,
+functional/functional-regression.xml, functional/full-copy-http.json,
+verify-before.log, verify-after-functional.log and database-after-functional.json.
+Exact source/dependency and baseline hash evidence are in the same ignored stage4
+directory. Historical stage2/stage3 evidence remains unchanged.
+
+Acceptance: PASS for the selected functional scope of the exact unmerged M3
+revision. Broader security acceptance is PENDING under the user's scope change;
+no omitted case is represented as newly passed. Final merged-source, browser/
+frontend and submission checks remain unexecuted. No commit, push or merge occurred.
+
+## Earlier stage results (historical)
+
 Date: 2026-12-04 (Asia/Shanghai). Base revision:
 `1b4680028255b51687abe28af6b91c90a4af0fa9`; branch `member6-testing`.
 These are M6-observed local results, distinct from other members' reports.
 Stage 3 below is current. Stage-1 and stage-2 results remain preserved as history
 and in checkpoint commits `7d57803` and `ac91830`.
 
-## Stage 3: independent M4 fix verification (current)
+## Stage 3: independent M4 fix verification (historical)
 
 Both checkpoints existed and member6-testing was clean at the start. PR #3 was
 independently checked: still open, now at exact M4 fix

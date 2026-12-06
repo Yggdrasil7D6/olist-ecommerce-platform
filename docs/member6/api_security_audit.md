@@ -1,6 +1,42 @@
 # Member 6 SQL and API security audit
 
-## Stage 3: fix review and independent verification (current)
+## Stage 4: scope boundary and functional observations (2026-12-06)
+
+Integrated source: M3 `0aa7dd8b5eec206633ca5c1d23341ba1374a5559`.
+The user explicitly narrowed the continuation to conventional software quality
+and DB integration. Broader/new security testing is PENDING; five payload cases
+were deselected from the final run. They were not renamed, bypassed, rerun or
+represented as successful current-scope coverage. Prior results remain history.
+
+The permitted functional review found the actual two POST routes registered in
+backend/main.py:6,12. The following are transaction/contract observations, not
+an absolute security certification:
+
+| Integrated source | Functional observation and verification |
+| --- | --- |
+| backend/writes.py:43-62 | Input models specify strict integer scores/installments, finite cent-precision amounts, optional local timestamps and forbidden extra fields; functional validation cases pass |
+| backend/writes.py:74-77 | Existing-order lookup acquires a row lock; a real external blocker and fresh post-lock sequence were observed |
+| backend/writes.py:80-104 | Review insert returns the saved row; pair constraint handles duplicate 409 and legal pair variations in M3's cases |
+| backend/writes.py:107-137 | Simulated payments use current maximum + 1; duplicate normal POST adds a row; sequence/zero/precision/exhaustion cases pass |
+| backend/database.py:29-36 | Dedicated READ COMMITTED write transaction, commit after handler body and before route return, connection cleanup; failure/retry cases pass |
+| backend/database.py:37-41 | Real unavailable DB produces generic 503; deferred DB failure produces generic 500 and rolls back, as verified by M3-authored tests |
+| backend/products.py / backend/orders.py | Corrected read modules match M4 b012cc4; previous NUL regression cases pass |
+
+No M3 implementation change was made by M6. Current functional regression is
+135 passed, zero failures/errors/skips, five deselected cases and five additional
+M2 subtests in 17.72s. The test-harness statistics-cache issue was fixed within
+M6 code while retaining assertions. Full security validation is not inferred
+from these functional passes. See the test plan for the explicit selection and
+the results report for preserved historical failures and actual artifacts.
+
+The pre-checkpoint evidence audit confirmed that these five exclusions consist
+of four original M6 cases and one newly authored write-acceptance case. Their
+file/function names are enumerated in test_results.md. They remain PENDING;
+this documentation check performed no security-test execution.
+
+## Earlier security review records (historical, scope-limited)
+
+## Stage 3: fix review and independent verification (historical)
 
 Reviewed fix: M4 `b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925`, compared with
 `06b58699d8c6a627eb4474d8980151877a7456f1`. PR #3 remains open. No M4 code

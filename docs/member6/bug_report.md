@@ -1,12 +1,48 @@
 # M6 bug report: M4 read API rejects NUL input with server errors
 
+## Stage 4: current functional status (2026-12-06)
+
+M6-M4-001 remains VERIFIED / CLOSED. The original three query-field cases and
+added order-ID case passed on integrated M3 source
+`0aa7dd8b5eec206633ca5c1d23341ba1374a5559`; the M4 b012cc4 correction is present.
+No new business-function defect was established by the current selected suite:
+135 passed, 0 failures/errors/skips, five excluded cases and five additional M2
+subtests in 17.72s. This is scoped functional acceptance, not security approval.
+
+### M6 test-harness issue (resolved; not an M3 product defect)
+
+The initial joint run failed the new lock-observation assertion. The observer's
+pg_stat_activity snapshot stayed cached within one transaction. After refreshing
+it before each poll, lock/fresh-sequence assertions passed, but a first focused
+run still read stale data at the final connection count. Refreshing that final
+observation too fixed the test. The actual blocking, unfinished request, correct
+post-commit sequence and zero live request connections are still asserted.
+No business code or original expected response was changed.
+
+Evidence is retained as joint-regression.xml/log (139 passed, 1 failed),
+lock-observer-retest.xml/log (1 failed), lock-observer-final.xml/log (1 passed),
+and functional/functional-regression.xml plus functional-regression.log (135
+passed). Historical runs overlap and are not added to the current case count.
+
+Broader security coverage was deferred after the user narrowed scope. Five cases
+were explicitly deselected and remain PENDING; no blocked coverage was disguised
+as a normal test or counted as passed. Original defect history follows unchanged.
+
+Count clarification before checkpoint: four excluded cases belong to the old
+75-case M6 module, and one belongs to the new acceptance module. This does not
+change the 135 functional passes or the five additional M2 subtests. No new
+execution or defect-status change occurred during the documentation audit.
+
+## M6-M4-001 lifecycle and history
+
 ID: M6-M4-001. Severity: Medium (P2). Status: VERIFIED / CLOSED. Owner: Member 4.
 Observed: 2026-12-04, PostgreSQL 16.16 / Python 3.12.10.
 Initially tested M4 commit: `06b58699d8c6a627eb4474d8980151877a7456f1`, PR #3.
 Fixed and independently verified commit: `b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925`.
 Disposition: Closed after M6's real-DB retest and complete regression on 2026-12-04.
 Member 4 implemented the fix; M6 discovered/reported the defect, authored its tests
-and independently verified the correction. M3 write integration remains PENDING.
+and independently verified the correction. At that historical stage M3 write
+integration was PENDING; the stage-4 functional result above supersedes that wait.
 
 ## Defect lifecycle and independent closure
 

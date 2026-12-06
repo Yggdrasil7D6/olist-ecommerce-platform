@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="52" time="9.153" timestamp="2026-12-06T09:06:04.349907+08:00">
+    <testcase classname="tests.test_analytics" name="test_order_and_buyer_identity" time="1.026" />
+    <testcase classname="tests.test_analytics" name="test_missing_children_and_split_payments" time="0.354" />
+    <testcase classname="tests.test_analytics" name="test_amounts_and_fanout" time="1.374" />
+    <testcase classname="tests.test_analytics" name="test_categories_and_ranking" time="0.500" />
+    <testcase classname="tests.test_analytics" name="test_seller_grain" time="0.242" />
+    <testcase classname="tests.test_analytics" name="test_calendar_and_mom" time="0.498" />
+    <testcase classname="tests.test_analytics" name="test_source_time_anomalies" time="0.008" />
+    <testcase classname="tests.test_analytics" name="test_delivered_pairs[purchase_to_approval-order_purchase_timestamp-order_approved_at-3600]" time="0.120" />
+    <testcase classname="tests.test_analytics" name="test_delivered_pairs[approval_to_carrier-order_approved_at-order_delivered_carrier_date-86400]" time="0.142" />
+    <testcase classname="tests.test_analytics" name="test_delivered_pairs[carrier_to_customer-order_delivered_carrier_date-order_delivered_customer_date-86400]" time="0.159" />
+    <testcase classname="tests.test_analytics" name="test_delivered_pairs[purchase_to_customer-order_purchase_timestamp-order_delivered_customer_date-86400]" time="0.140" />
+    <testcase classname="tests.test_analytics" name="test_punctuality_denominator" time="0.135" />
+    <testcase classname="tests.test_analytics" name="test_review_grain_and_delivery_groups" time="1.436" />
+    <testcase classname="tests.test_analytics" name="test_report_queries_execute" time="2.069" />
+    <testcase classname="tests.test_m2_import.ImportTest" name="test_rollback_retry_and_preservation" time="0.279" />
+    <testcase classname="tests.test_write_transactions" name="test_committed_writes_visible_in_order_and_analytics" time="0.116" />
+    <testcase classname="tests.test_write_transactions" name="test_duplicate_means_the_same_review_and_order" time="0.019" />
+    <testcase classname="tests.test_write_transactions" name="test_review_answer_time_round_trips_when_supplied" time="0.013" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body0-404]" time="0.008" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/unknown/payments-body1-404]" time="0.008" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body2-422]" time="0.005" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body3-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body4-422]" time="0.005" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body5-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body6-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body7-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body8-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/reviews-body9-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body10-422]" time="0.005" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body11-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body12-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body13-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body14-422]" time="0.005" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body15-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body16-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_rejected_requests_leave_both_tables_empty[/orders/order-a/payments-body17-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_payment_boundaries_and_independent_order_sequences" time="0.015" />
+    <testcase classname="tests.test_write_transactions" name="test_json_numeric_amount_preserves_input_precision[12.34-201]" time="0.009" />
+    <testcase classname="tests.test_write_transactions" name="test_json_numeric_amount_preserves_input_precision[9999999999.9900001-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_json_numeric_amount_preserves_input_precision[-1e-400-422]" time="0.004" />
+    <testcase classname="tests.test_write_transactions" name="test_exhausted_payment_sequence_preserves_prior_row" time="0.007" />
+    <testcase classname="tests.test_write_transactions" name="test_database_unavailable_returns_503[/reviews-body0]" time="0.006" />
+    <testcase classname="tests.test_write_transactions" name="test_database_unavailable_returns_503[/orders/order-a/payments-body1]" time="0.007" />
+    <testcase classname="tests.test_write_transactions" name="test_deferred_failure_rolls_back_and_same_request_can_succeed[order_reviews-/reviews-body0]" time="0.018" />
+    <testcase classname="tests.test_write_transactions" name="test_deferred_failure_rolls_back_and_same_request_can_succeed[order_payments-/orders/order-a/payments-body1]" time="0.014" />
+    <testcase classname="tests.test_write_transactions" name="test_simultaneous_duplicate_reviews_have_one_winner" time="0.012" />
+    <testcase classname="tests.test_write_transactions" name="test_simultaneous_payments_append_after_existing_maximum" time="0.038" />
+  </testsuite>
+</testsuites>

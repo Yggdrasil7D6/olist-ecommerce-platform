@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="m3-integrated-system" name="System architecture">
+    <mxGraphModel dx="1280" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="866" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Olist e-commerce platform" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=38;fontColor=#152E42;fontStyle=1;spacing=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="36" y="29" width="1208" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Read requests, transactional writes and the Olist v2 import share one PostgreSQL schema." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontColor=#455E70;fontStyle=0;spacing=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="37" y="90" width="1210" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="client-region" value="CLIENT / SOURCE" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontColor=#455E70;fontStyle=1;spacing=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="36" y="151" width="370" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="service-region" value="APPLICATION / IMPORT" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontColor=#455E70;fontStyle=1;spacing=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="454" y="151" width="370" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="db-region" value="POSTGRESQL" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontColor=#455E70;fontStyle=1;spacing=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="870" y="151" width="370" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="app" value="" style="rounded=1;arcSize=4;html=0;fillColor=#F8FAFB;strokeColor=#CFDAE1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="435" y="195" width="392" height="356" as="geometry" />
+        </mxCell>
+        <mxCell id="database" value="" style="rounded=1;arcSize=4;html=0;fillColor=#F8FAFB;strokeColor=#CFDAE1;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="852" y="195" width="390" height="503" as="geometry" />
+        </mxCell>
+        <mxCell id="entry" value="FastAPI   ·   backend.main:app" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontColor=#152E42;fontStyle=1;spacing=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="454" y="205" width="355" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="database-config" value="PostgreSQL   ·   libpq PG* settings" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontColor=#152E42;fontStyle=1;spacing=0;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="870" y="205" width="353" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="&lt;div style=&quot;font-size:19px;color:#205A8A&quot;&gt;&lt;b&gt;React UI + Vite (M4)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;Products, orders and analytics pages&lt;br&gt;Vite strips /api from GET requests.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#205A8A;strokeWidth=1.4;fillColor=#F0F6FB;" vertex="1" parent="1">
+          <mxGeometry x="36" y="252" width="335" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="reads" value="&lt;div style=&quot;font-size:19px;color:#205A8A&quot;&gt;&lt;b&gt;Read routers (M4)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;GET /products, /orders, /analytics&lt;br&gt;Read-only, repeatable-read queries.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#205A8A;strokeWidth=1.4;fillColor=#F0F6FB;" vertex="1" parent="1">
+          <mxGeometry x="454" y="252" width="355" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="read-data" value="&lt;div style=&quot;font-size:19px;color:#205A8A&quot;&gt;&lt;b&gt;Operational tables + M5 views&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;M1 tables for catalogue and order detail&lt;br&gt;Nine M5 views for analytics.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#205A8A;strokeWidth=1.4;fillColor=#F0F6FB;" vertex="1" parent="1">
+          <mxGeometry x="870" y="252" width="353" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="write-clients" value="&lt;div style=&quot;font-size:19px;color:#066B60&quot;&gt;&lt;b&gt;Swagger UI and test clients&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;Swagger UI at /docs sends HTTP.&lt;br&gt;FastAPI TestClient calls the app directly.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#066B60;strokeWidth=1.4;fillColor=#ECF7F3;" vertex="1" parent="1">
+          <mxGeometry x="36" y="398" width="335" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="writes" value="&lt;div style=&quot;font-size:19px;color:#066B60&quot;&gt;&lt;b&gt;Write router (M3)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;POST /reviews&lt;br&gt;POST /orders/{order_id}/payments&lt;br&gt;Validate, bind SQL, commit or roll back.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#066B60;strokeWidth=1.4;fillColor=#ECF7F3;" vertex="1" parent="1">
+          <mxGeometry x="454" y="398" width="355" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="write-data" value="&lt;div style=&quot;font-size:19px;color:#066B60&quot;&gt;&lt;b&gt;Order transactions (M1 tables)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;Check orders and insert into order_reviews&lt;br&gt;or order_payments. An order row lock&lt;br&gt;serializes payment sequence allocation.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#066B60;strokeWidth=1.4;fillColor=#ECF7F3;" vertex="1" parent="1">
+          <mxGeometry x="870" y="398" width="353" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="csv" value="&lt;div style=&quot;font-size:19px;color:#71502A&quot;&gt;&lt;b&gt;Olist v2 CSV files&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;Nine files in data/raw/.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#71502A;strokeWidth=1.4;fillColor=#FBF6EE;" vertex="1" parent="1">
+          <mxGeometry x="36" y="576" width="335" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="loader" value="&lt;div style=&quot;font-size:19px;color:#71502A&quot;&gt;&lt;b&gt;Batch import (M2)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;scripts/import_olist.py&lt;br&gt;scripts/verify_olist.py&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#71502A;strokeWidth=1.4;fillColor=#FBF6EE;" vertex="1" parent="1">
+          <mxGeometry x="454" y="576" width="355" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="baseline" value="&lt;div style=&quot;font-size:19px;color:#71502A&quot;&gt;&lt;b&gt;Imported operational data&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;M1 schema and constraints in&lt;br&gt;db/schema.sql.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#71502A;strokeWidth=1.4;fillColor=#FBF6EE;" vertex="1" parent="1">
+          <mxGeometry x="870" y="576" width="353" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-proxy" edge="1" parent="1" source="browser" target="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#205A8A;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="read-query" edge="1" parent="1" source="reads" target="read-data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#205A8A;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="test-http" edge="1" parent="1" source="write-clients" target="writes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#066B60;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="write-query" edge="1" parent="1" source="writes" target="write-data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#066B60;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="import-file" edge="1" parent="1" source="csv" target="loader" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#71502A;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="import-db" edge="1" parent="1" source="loader" target="baseline" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#71502A;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="regression" value="&lt;div style=&quot;font-size:19px;color:#455E70&quot;&gt;&lt;b&gt;Independent integration checks (M6)&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;height:8px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:15px;line-height:1.4&quot;&gt;Run API requests through backend.main:app against a disposable PostgreSQL database. Verify committed rows, rollback, concurrent writes and read regression.&lt;/div&gt;" style="rounded=1;arcSize=9;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=15;spacingRight=10;fontFamily=Helvetica;fontSize=15;fontColor=#152E42;strokeColor=#455E70;strokeWidth=1.4;fillColor=#F8FAFB;" vertex="1" parent="1">
+          <mxGeometry x="36" y="742" width="1206" height="90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,6 +1,25 @@
 # Member 6 test plan
 
-## Stage 4: current functional acceptance scope (2026-12-06)
+## Stage 5 continuation (2026-12-06)
+
+Browser acceptance on the unchanged pinned M3 snapshot has now completed:
+15 normal functional scenarios passed using a new full-data DB copy, actual
+Chrome pages and Swagger POST controls. Commands, exact actions, screenshots,
+scope boundaries and cleanup evidence are in [browser_acceptance.md](browser_acceptance.md).
+The historical 135-pass regression was not repeated. Five security cases remain
+PENDING. Final merged-version regression remains PENDING because the checked
+main does not yet contain the integrated app. Four checkpoints, including
+11bdf77, remain intact. See [submission_checklist.md](submission_checklist.md)
+for final-version, report/video and official course-requirement coordination.
+
+All local-results/ references and path-pointer commands below document the
+original test machine. Those ignored records are not installed by git clone.
+For teammate setup, use the installation instructions below, obtain the pinned
+source archive and set source/environment variables to your own directories.
+The separate handoff ZIP contains indexed evidence copies; it is not an
+application installation or a replacement for configuring a disposable DB.
+
+## Stage 4: recorded functional acceptance scope (2026-12-06)
 
 Pinned integrated source: M3 branch m3-write-transactions at
 `0aa7dd8b5eec206633ca5c1d23341ba1374a5559`, independently resolved from GitHub.

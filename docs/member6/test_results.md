@@ -1,6 +1,28 @@
 # Member 6 observed test results
 
-## Stage 4: current functional regression (2026-12-06)
+Paths under local-results/ are ignored local evidence locations, not shared
+Git files. A separately delivered handoff ZIP maps selected evidence to its
+relative evidence/ directory; its README and manifest distinguish path-redacted
+copies from unchanged originals. Historical commands/path pointers below are
+records of the original machine. Recipients must configure their own source,
+Python environment and PG* settings rather than reuse a recorded absolute path.
+
+## Stage 5: browser results, reported separately (2026-12-06)
+
+On the unchanged M3 integration snapshot 0aa7dd8, 15 real Chrome browser scenarios
+passed with no uncaught page errors. This is not a new pytest run and is not
+added to the historical 135 top-level passes or five M2 subtests. The five
+deselected security tests remain PENDING. Product/filter/page/order/Analytics
+pages were operated; writes used actual Swagger because the React frontend has
+no creation forms. Review responses were 201/409; payment responses were 201/422.
+Post-write detail and Analytics refreshed correctly. The owned full-data copy
+was removed, both servers stopped and recorded protected state was unchanged.
+See [browser_acceptance.md](browser_acceptance.md) for all 15 actual results,
+the exact commit, screenshot paths and comparison limits. Final merged-version
+regression is still PENDING; the checked main is a report update, M4 PR #3 is
+open and M3 remains on its unmerged branch. No same-version pytest rerun occurred.
+
+## Stage 4: recorded functional regression (2026-12-06)
 
 Actual tested source: `0aa7dd8b5eec206633ca5c1d23341ba1374a5559` from
 m3-write-transactions, independently resolved and downloaded as an isolated exact

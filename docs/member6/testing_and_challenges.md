@@ -1,6 +1,189 @@
 # Member 6 testing and challenges
 
-## Stage 4: recovery and functional acceptance (2026-12-06)
+## Current report: methodology and environment
+
+Updated 2026-12-06. M6 used layered verification: minimal real PostgreSQL
+integrity fixtures, real FastAPI integration tests, imported full-data analysis
+checks, transaction/concurrency checks, and finally actual browser interaction.
+HTTP responses were compared with persisted records, order details and analysis
+results. Database behavior was not replaced with mocked success responses.
+Normal and invalid inputs had exact assertions; failures were retained until
+the responsible implementation or M6 test instrumentation was corrected.
+
+Evidence paths under local-results/ throughout this report refer to ignored
+records on the original test machine, not Git-hosted attachments. The separate
+handoff ZIP includes selected log/XML copies, browser screenshots/results,
+reports and a provenance/checksum index. Copied text evidence has machine paths
+redacted; unchanged original evidence remains local. Recipients should use the
+ZIP's relative evidence/ paths. See [submission_checklist.md](submission_checklist.md).
+
+The tested integration source is the official pinned M3 snapshot
+`0aa7dd8b5eec206633ca5c1d23341ba1374a5559`, containing M3 writes, M4 reads/frontend
+and the retained M4 NUL fix. It was kept outside tracked source, without merging
+or overwriting member6-testing. Four local checkpoints remain:
+7d57803, ac91830, f574a96 and 11bdf77. The tested source must not be confused with
+the final group release.
+
+The environment was macOS ARM64, Python 3.12.10 and PostgreSQL 16.16, with libpq
+PG* configuration. Existing Python environments and Olist v2 data were reused.
+The separate API-compatible environment used FastAPI 0.115.12, Uvicorn 0.34.3,
+httpx 0.28.1 and pytest 9.2.0; the original .venv was not downgraded.
+For browser work, the user installed Node.js; M6 independently checked
+v24.23.0, npm 11.21.3 and /usr/local/bin/node. Locked frontend packages were
+installed with npm ci and the production build passed. Neither the package
+manifest nor lockfile was edited. Existing software and the full dataset were
+not reinstalled or downloaded again during this browser continuation.
+
+## Database integrity and data protection
+
+M6's original tests exercise foreign keys, the order_items composite primary
+key, payment amount constraints, review/order pair uniqueness, legal review-ID
+reuse, transaction recovery and empty-schema reconstruction. They check exact
+rejection types, SQLSTATE/constraints and preserved state, not only whether a
+query raises any exception. Reconstruction compares columns, type modifiers,
+constraints, indexes and seeded definitions from the existing schema; M6 did
+not redesign the database. Sixteen historical deliberate faults were detected
+as expected; those controlled failures are not original-project regressions.
+
+Generated databases are created successfully before cleanup ownership is
+recorded. Tests close connections and remove only their own newly created DBs.
+Existing DBs are never dropped. Full-data writes use disposable copies of
+olist_m5_bench, not the original snapshot or olist_test. Baselines and cleanup
+evidence are retained locally. Passwords are not hard-coded or included in Git.
+
+## API integration, rollback and concurrency
+
+M6's read integration tests preserve the original exact GET route checks,
+product/category/filter/page assertions, buyer/order child arrays, Analytics
+comparisons and invalid-input expectations. Two precise POST route checks were
+added when M3 arrived. M6's separate write acceptance file uses the real app and
+PostgreSQL to check committed reviews/payments, legal pair variations, server
+payment sequences, validation, rollback, concurrent normal requests and
+read/analysis integration. Review uniqueness is the (review_id, order_id) pair;
+neither one-review-per-order nor unique review_id across orders is asserted.
+Repeated valid payment requests append simulated records, not real transfers.
+
+M6 also independently ran M3's existing 32 tests, including deferred COMMIT
+failure and recovery, concurrent duplicate reviews and payment sequences. Those
+tests and M3's write implementation remain M3's contribution. M6's own observer
+initially cached PostgreSQL statistics and missed connection/wait changes. M6
+fixed its observer with pg_stat_clear_snapshot at both observation points,
+preserving the assertions for a genuine lock wait, sequence allocation and
+closed connections. Earlier failed observer evidence remains available.
+
+The full-copy functional test confirmed detail, buyer/month payment statistics
+and review results after committed writes, while order status/count and
+unrelated sales remained unchanged. Rollback checks verified the absence of
+failed writes and successful subsequent recovery. Concurrency checks exercised
+specific local schedules; they do not establish behavior under every production
+load or failure mode.
+
+## Defect discovery and resolution: M6-M4-001
+
+The full lifecycle was:
+**Defect Detection -> Bug Reporting -> Developer Fix -> Independent Retesting
+-> Regression Testing -> Defect Closure**.
+
+| Step | Actual evidence and responsibility |
+| --- | --- |
+| Detection | On M4 06b5869, three original M6 cases for product keyword, category and buyer-ID NUL inputs received HTTP 500 instead of the strict expected 422. The stage-2 run had 86 passes and three failures. |
+| Reporting | M6 recorded affected routes, exact version, reproducible inputs, actual/expected responses, Medium risk and M4 ownership in bug_report.md. Failures were not deleted or weakened. |
+| Developer fix | M4 implemented shared text-pattern validation in b012cc4e7ac0ac96eb1f0fb45f6f82f3d40c0925, including order ID. This business fix is M4's work. |
+| Independent retest | M6 kept the original three cases unchanged: three passed with actual HTTP 422. M6 added one order-ID NUL case and recorded the HTTP validation responses. |
+| Regression | The stage-3 suite passed 90 top-level cases plus five M2 subtests in 11.55s, with no failures/errors/skips. Stage-4 permitted functionality also retained the fix on the integrated snapshot. |
+| Closure | VERIFIED / CLOSED for the verified fix; original 500 evidence and the complete history remain. No new stage-5 functional defect was reproduced. |
+
+This historical retest is distinct from the five security cases currently
+excluded from execution. Stage 5 did not rerun those cases or expand restricted
+testing. Full defect evidence and scope are in [bug_report.md](bug_report.md).
+
+## Regression results and contribution attribution
+
+| Stage-4 selected scope | Author | Top-level passes |
+| --- | --- | ---: |
+| Original DB functionality | M6 | 17 |
+| Original read API functionality | M6 | 54 |
+| New write acceptance functionality | M6 | 17 |
+| Existing write transactions | M3 | 32 |
+| Existing importer test | M2 | 1 |
+| Existing analysis correctness | M5 | 14 |
+| Total in one run | M6 independently executed the combined scope | 135 |
+
+The saved run collected 140 top-level cases, selected and passed 135, and
+deselected five: zero failures, errors and skips, plus five additional passing
+M2 subtests, in 17.72s. Four exclusions are from the original M6 75 cases; one is
+from the new acceptance file. JUnit tests=140 includes 135 selected top-level
+items plus five subtests; it does not mean all 140 collected cases passed.
+Historical runs and browser scenarios are not added to this count.
+
+The original log and JUnit remain at
+local-results/member6/stage4/functional-regression.log and
+local-results/member6/stage4/functional/functional-regression.xml. Exact commands/configuration and
+count details are in [test_results.md](test_results.md). This unchanged snapshot
+was not run again merely to increase the number of test executions.
+
+## Stage 5: real browser integration (2026-12-06)
+
+The initial preparation lacked Node and the native browser-control connection
+timed out. After the user installed Node, npm ci initially hit sandbox DNS
+failure, then succeeded with network permission and TLS verification retained.
+npm run build passed in 288 ms. The browser connection still timed out, so a
+separate ignored Playwright 1.65.2 tool drove the already installed Google Chrome
+158.0.8127.108, headless with Chromium sandbox enabled. It operated actual pages
+and responses; no mock server or substituted data was used.
+
+The actual backend.main:app and Vite frontend ran on loopback 8000/5173 against
+the newly created full-data clone
+olist_m6_browser_e5b1ad2e481840e4b550a76c2ef55810. All **15 browser scenarios
+passed**: products, combined keyword/category/price filtering, pagination,
+invalid range/empty states, buyer lookup/detail, Analytics controls, normal
+review/payment creation, duplicate review/negative payment responses, and
+post-write detail/analysis refresh. No uncaught page error was recorded.
+
+The React app has no business review/payment forms. Browser POST checks used
+the backend's actual Swagger Try it out/Execute controls, followed by refreshing
+the React reading pages. This is a verified API/browser integration boundary,
+not a claim that missing frontend forms were implemented or accepted by the
+course rubric. M6 did not modify frontend/backend business code.
+
+For order ca0400dec2c292340c373e63b1c2c597, the new review returned 201, duplicate
+pair returned 409, simulated 12.34 payment returned 201 with sequence 3, and
+negative payment returned 422. Detail changed from two to three payments and
+one to two reviews, retaining four items and delivered status. The Analytics
+payment total rose from 16,008,872.12 to 16,008,884.46 and review count from
+99,224 to 99,225; order count remained 99,441 and unrelated category/seller/
+delivery outputs were unchanged.
+
+Fifteen real screenshots, a browser trace, HTTP JSON, version/session records
+and process logs are saved under ignored
+local-results/member6/stage5/browser/e5b1ad2e481840e4b550a76c2ef55810/.
+Only this owned DB was removed afterward and both servers stopped. Before/after
+protected table counts, view/constraint definitions, olist_test rows and DB
+catalog names were identical; cleanup.json records success. This stage does
+not claim a new full row-by-row CSV comparison. The browser matrix and future
+manual actions are in [browser_acceptance.md](browser_acceptance.md).
+
+## Testing limitations and remaining delivery work
+
+- Five explicitly excluded security tests remain PENDING. They were not run in
+  this continuation and are not passes, failures or pytest skips. This limited
+  audit does not establish absolute system security.
+- The latest checked main is 44ad078b3fa7b4a2ca5b226c3858a7b6bb6e3875, a report
+  update rather than the integrated app. M4 PR #3 remains open and the M3 branch
+  remains 0aa7dd8. Final merged-SHA acceptance/regression is PENDING until the
+  group supplies an integrated final revision. No unauthorized merge occurred.
+- Browser coverage is one desktop Chrome configuration, not Safari/Firefox,
+  mobile, accessibility, performance or a production deployment validation.
+  POST workflows are Swagger-only in this snapshot; a dedicated write UI is
+  absent and must be discussed with the leader if required.
+- Existing M5 performance reports/charts were not rebenchmarked by M6. M2/M3/M5
+  tests and M3/M4 business functions remain their authors' work; M6 owns its
+  tests, independent execution, defect reporting/retest and delivery checks.
+- The personal video script and submission checklist are prepared, not recorded
+  or submitted. The leader must confirm the official rubric, filenames, formats,
+  deadline and upload destination. No new commit, push or merge occurred here.
+
+## Stage 4: recovery and functional acceptance (historical, 2026-12-06)
 
 The continuation recovered the existing files, scripts and outputs rather than
 starting again. At that point only tests/test_api_db.py was tracked-modified and
@@ -54,7 +237,7 @@ to olist_m5_bench. The recorded payment is simulated data, not a financial trans
 Normal integration passed on the pinned unmerged source, with no new product
 defect observed. M6-M4-001's existing closure was reconfirmed.
 
-Remaining work: scoped-out security acceptance; final merged-commit regression;
+At the end of stage 4, remaining work was scoped-out security acceptance; final merged-commit regression;
 frontend/browser, final report/video and submission checks. M3 write functionality
 is now tested within the selected scope; earlier sections' M3 waits are history.
 The existing environment and dataset were reused. No software installation,
@@ -231,8 +414,9 @@ are in [test_results.md](test_results.md). The limits of the SQL review are in
 - M6: rerun the three failing HTTP cases and full suite after M4's fix; add M3
   write tests when code arrives; validate the eventual integrated revision.
 
-Review the updated M6 files and new bug report before a further commit. The branch
-was preserved. An authorized stage-1 checkpoint was committed; stage-2 edits
-remain uncommitted. Packages were installed only into separate environments.
+At the stage-2 record, further review was required before committing the updated
+M6 files and new bug report. The branch was preserved. The stage-1 checkpoint
+existed, while stage-2 edits were then uncommitted. Later authorized checkpoints
+are listed in the current report above. Packages were installed only into separate environments.
 No push, merge or change to another member's source files, schema or
 `requirements-m2.txt` was performed.

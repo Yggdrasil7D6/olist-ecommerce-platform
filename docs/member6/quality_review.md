@@ -1,6 +1,30 @@
 # Member 6 quality review and closure record
 
-## Stage 4: current functional acceptance decision (2026-12-06)
+References to ignored local-results/ identify original local evidence. Selected
+log/XML copies and browser screenshots are supplied separately in the handoff
+ZIP, with relative paths and original/copy SHA-256 provenance. Machine paths in
+copied text evidence are redacted; original evidence is retained unchanged.
+The package is not committed to Git and does not assert final-release approval.
+
+## Stage 5: browser acceptance addendum (2026-12-06)
+
+The pinned integration snapshot additionally passed 15 real Chrome functional
+browser scenarios, documented in [browser_acceptance.md](browser_acceptance.md).
+Writes used a newly created disposable full-data copy and actual Swagger
+controls; no business frontend write form exists. Screenshots, trace, response
+JSON and successful cleanup records are saved locally. Recorded protected DB
+state is unchanged. The four checkpoints, original test/assertion files, source
+hashes and historical 135-pass log/JUnit remain protected. No pytest rerun was
+needed for this unchanged SHA, and excluded security scope remains PENDING.
+
+This supports handoff of the tested snapshot's normal functional results.
+It does not approve a final merged release: that SHA is not established, five
+security cases remain unexecuted, wider browser coverage is absent and official
+course packaging/video requirements await confirmation. M6-M4-001 retains its
+VERIFIED / CLOSED history. No new functional defect was reproduced here.
+See [submission_checklist.md](submission_checklist.md) for remaining delivery work.
+
+## Stage 4: recorded functional acceptance decision (2026-12-06)
 
 Actual source: M3 `0aa7dd8b5eec206633ca5c1d23341ba1374a5559`, tested as an
 independent official GitHub archive, not merged into member6-testing. All three
